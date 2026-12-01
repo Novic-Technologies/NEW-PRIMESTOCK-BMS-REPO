@@ -7,8 +7,9 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || undefined);
 export const auth = getAuth(app);
 
-// Connection check on boot
-async function testConnection() {
+// Non-blocking connection check deferred until idle so cold boot / login stays instantaneous
+export async function testConnection() {
+  if (!auth.currentUser) return;
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
@@ -17,6 +18,13 @@ async function testConnection() {
     }
   }
 }
-testConnection();
+
+if (typeof window !== 'undefined') {
+  window.setTimeout(() => {
+    if (auth.currentUser) {
+      void testConnection();
+    }
+  }, 2500);
+}
 
 export default app;

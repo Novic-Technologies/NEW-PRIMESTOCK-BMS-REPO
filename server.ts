@@ -2845,6 +2845,14 @@ async function startServer() {
   });
 
   // 9. Transactional Email & WhatsApp Reminder Delivery Service
+  function isValidSenderAddress(raw?: string): boolean {
+    const val = (raw || '').trim();
+    if (!val || /^re_[A-Za-z0-9_]+$/i.test(val)) return false;
+    const match = val.match(/<([^<>]+)>$/);
+    const emailPart = (match ? match[1] : val).trim();
+    return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(emailPart);
+  }
+
   function getEmailProviderConfig() {
     const resendApiKey = process.env.RESEND_API_KEY?.trim();
     const smtpUser = (process.env.SMTP_USER || process.env.GMAIL_USER || '').trim();
@@ -2863,10 +2871,24 @@ async function startServer() {
         ? process.env.SMTP_SECURE === 'true'
         : smtpPort === 465;
 
+    const rawSmtpFrom = process.env.SMTP_FROM?.trim();
+    const rawResendFrom = process.env.RESEND_FROM?.trim();
+    const defaultFrom = `PrimeStock BMS UG <noreply@${CANONICAL_DOMAIN}>`;
+
+    let configWarning: string | undefined;
+    if (rawResendFrom && !isValidSenderAddress(rawResendFrom)) {
+      configWarning = `RESEND_FROM is not a valid email address and was safely ignored; using ${defaultFrom}. Set RESEND_FROM to "PrimeStock BMS UG <noreply@${CANONICAL_DOMAIN}>".`;
+    } else if (rawSmtpFrom && !isValidSenderAddress(rawSmtpFrom)) {
+      configWarning = `SMTP_FROM is not a valid email address and was safely ignored; using ${defaultFrom}.`;
+    }
+
     const fromAddress =
-      process.env.SMTP_FROM?.trim() ||
-      process.env.RESEND_FROM?.trim() ||
-      (smtpUser ? `PrimeStock BMS UG <${smtpUser}>` : `PrimeStock BMS UG <noreply@${CANONICAL_DOMAIN}>`);
+      (isValidSenderAddress(rawSmtpFrom) ? rawSmtpFrom! : '') ||
+      (isValidSenderAddress(rawResendFrom) ? rawResendFrom! : '') ||
+      (isValidSenderAddress(smtpUser) ? `PrimeStock BMS UG <${smtpUser}>` : '') ||
+      defaultFrom;
+
+    const hasSmtp = Boolean(smtpHost && smtpUser && smtpPass);
 
     if (resendApiKey) {
       return {
@@ -2875,14 +2897,19 @@ async function startServer() {
         host: 'api.resend.com',
         fromAddress,
         resendApiKey,
+        configWarning,
+        smtpFallback: hasSmtp
+          ? { smtpHost, smtpPort, smtpSecure, smtpUser, smtpPass }
+          : undefined,
       };
     }
-    if (smtpHost && smtpUser && smtpPass) {
+    if (hasSmtp) {
       return {
         configured: true as const,
         provider: 'smtp' as const,
         host: smtpHost,
         fromAddress,
+        configWarning,
         smtpHost,
         smtpPort,
         smtpSecure,
@@ -2890,7 +2917,7 @@ async function startServer() {
         smtpPass,
       };
     }
-    return { configured: false as const, provider: 'none' as const, host: '', fromAddress };
+    return { configured: false as const, provider: 'none' as const, host: '', fromAddress, configWarning };
   }
 
   function formatSmtpError(err: unknown): string {
@@ -2915,6 +2942,7 @@ async function startServer() {
       host: emailCfg.host || undefined,
       fromAddress: emailCfg.fromAddress,
       whatsappConfigured,
+      ...(emailCfg.configWarning ? { configWarning: emailCfg.configWarning } : {}),
     });
   });
 
@@ -3015,7 +3043,16 @@ async function startServer() {
           }),
         });
         const resendJson = (await resendRes.json().catch(() => ({}))) as { id?: string; message?: string };
-        if (!resendRes.ok) {
+        if (resendRes.ok) {
+          res.json({
+            sent: true,
+            configured: true,
+            provider: 'resend',
+            messageId: resendJson.id,
+          });
+          return;
+        }
+        if (!emailCfg.smtpFallback) {
           res.status(502).json({
             sent: false,
             configured: true,
@@ -3024,11 +3061,26 @@ async function startServer() {
           });
           return;
         }
+        const fb = emailCfg.smtpFallback;
+        const fbTransporter = nodemailer.createTransport({
+          host: fb.smtpHost,
+          port: fb.smtpPort,
+          secure: fb.smtpSecure,
+          auth: { user: fb.smtpUser, pass: fb.smtpPass },
+        });
+        const fbInfo = await fbTransporter.sendMail({
+          from: emailCfg.fromAddress,
+          to: cleanTo,
+          ...(cleanReplyTo ? { replyTo: cleanReplyTo } : {}),
+          subject: cleanSubject,
+          text: cleanText,
+          ...(cleanHtml ? { html: cleanHtml } : {}),
+        });
         res.json({
           sent: true,
           configured: true,
-          provider: 'resend',
-          messageId: resendJson.id,
+          provider: 'smtp',
+          messageId: fbInfo.messageId,
         });
         return;
       }
@@ -3143,7 +3195,18 @@ async function startServer() {
           }),
         });
         const resendJson = (await resendRes.json().catch(() => ({}))) as { id?: string; message?: string };
-        if (!resendRes.ok) {
+        if (resendRes.ok) {
+          res.json({
+            sent: true,
+            configured: true,
+            provider: 'resend',
+            host: emailCfg.host,
+            fromAddress: emailCfg.fromAddress,
+            messageId: resendJson.id,
+          });
+          return;
+        }
+        if (!emailCfg.smtpFallback) {
           res.status(502).json({
             sent: false,
             configured: true,
@@ -3152,13 +3215,28 @@ async function startServer() {
           });
           return;
         }
+        const fb = emailCfg.smtpFallback;
+        const fbTransporter = nodemailer.createTransport({
+          host: fb.smtpHost,
+          port: fb.smtpPort,
+          secure: fb.smtpSecure,
+          auth: { user: fb.smtpUser, pass: fb.smtpPass },
+        });
+        await fbTransporter.verify();
+        const fbInfo = await fbTransporter.sendMail({
+          from: emailCfg.fromAddress,
+          to: targetTo,
+          subject,
+          text,
+          html,
+        });
         res.json({
           sent: true,
           configured: true,
-          provider: 'resend',
-          host: emailCfg.host,
+          provider: 'smtp',
+          host: fb.smtpHost,
           fromAddress: emailCfg.fromAddress,
-          messageId: resendJson.id,
+          messageId: fbInfo.messageId,
         });
         return;
       }

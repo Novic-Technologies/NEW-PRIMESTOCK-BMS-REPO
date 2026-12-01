@@ -3,10 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PRIMESTOCK BMS UG — Business Management System</title>
+    <title>PRIMESTOCK BMS UG — POS, Inventory &amp; URA EFRIS Software</title>
     <meta
       name="description"
-      content="Enterprise-grade, offline-first Business Management System designed for Ugandan businesses. Manage sales, inventory, branches, AI insights, and URA tax compliance."
+      content="Offline-first POS, multi-branch inventory, MTN &amp; Airtel Mobile Money billing, PAYE/NSSF payroll, and URA EFRIS tax compliance built for Ugandan businesses."
+    />
+    <meta
+      name="keywords"
+      content="PRIMESTOCK BMS UG, PrimeStock Uganda, POS software Uganda, inventory management Uganda, URA EFRIS software, business management system Uganda, Mobile Money POS, PAYE NSSF payroll Uganda, primestockug.com"
+    />
+    <meta name="author" content="Novic Technologies" />
+    <meta name="application-name" content="PRIMESTOCK BMS UG" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <link rel="canonical" href="https://primestockug.com/" />
     <meta name="theme-color" content="#0B1F3A" />
@@ -15,37 +25,125 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" type="image/png" href="/assets/aistudio/Minimalist_Navy_Monogram_Emblem_804982e2.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/aistudio/Minimalist_Navy_Monogram_Emblem_804982e2.png" />
+
+    <!-- OpenGraph Social Share Card -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_UG" />
     <meta property="og:site_name" content="PRIMESTOCK BMS UG" />
     <meta property="og:url" content="https://primestockug.com/" />
-    <meta property="og:title" content="PRIMESTOCK BMS UG — Business Management System" />
+    <meta property="og:title" content="PRIMESTOCK BMS UG — POS, Inventory &amp; URA EFRIS Software" />
     <meta
       property="og:description"
-      content="Enterprise-grade, offline-first Business Management System designed for Ugandan businesses. Manage sales, inventory, branches, AI insights, and URA tax compliance."
+      content="Offline-first POS, multi-branch inventory, MTN &amp; Airtel Mobile Money billing, PAYE/NSSF payroll, and URA EFRIS tax compliance built for Ugandan businesses."
     />
-    <meta property="og:image" content="https://primestockug.com/assets/aistudio/Minimalist_Navy_Monogram_Emblem_804982e2.png" />
+    <meta property="og:image" content="https://primestockug.com/og-banner.jpg" />
+    <meta property="og:image:secure_url" content="https://primestockug.com/og-banner.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta
+      property="og:image:alt"
+      content="PRIMESTOCK BMS UG — Offline-First POS, Multi-Branch Inventory &amp; URA EFRIS Software"
+    />
+
+    <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://primestockug.com/" />
-    <meta name="twitter:title" content="PRIMESTOCK BMS UG — Business Management System" />
+    <meta name="twitter:title" content="PRIMESTOCK BMS UG — POS, Inventory &amp; URA EFRIS Software" />
     <meta
       name="twitter:description"
-      content="Enterprise-grade, offline-first Business Management System designed for Ugandan businesses. Manage sales, inventory, branches, AI insights, and URA tax compliance."
+      content="Offline-first POS, multi-branch inventory, MTN &amp; Airtel Mobile Money billing, PAYE/NSSF payroll, and URA EFRIS tax compliance built for Ugandan businesses."
     />
-    <meta name="twitter:image" content="https://primestockug.com/assets/aistudio/Minimalist_Navy_Monogram_Emblem_804982e2.png" />
+    <meta name="twitter:image" content="https://primestockug.com/og-banner.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="PRIMESTOCK BMS UG — Offline-First POS, Multi-Branch Inventory &amp; URA EFRIS Software"
+    />
+
+    <!-- Structured Data (Schema.org JSON-LD Graph) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "PRIMESTOCK BMS UG",
-        "url": "https://primestockug.com",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web, Android, iOS",
-        "description": "Offline-first Ugandan point-of-sale, multi-branch inventory, payroll, and URA EFRIS business management platform.",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Novic Technologies",
-          "url": "https://primestockug.com"
-        }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://primestockug.com/#organization",
+            "name": "PRIMESTOCK BMS UG",
+            "legalName": "Novic Technologies",
+            "url": "https://primestockug.com",
+            "logo": "https://primestockug.com/assets/aistudio/Minimalist_Navy_Monogram_Emblem_804982e2.png",
+            "email": "support@primestockug.com",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Uganda"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://primestockug.com/#website",
+            "name": "PRIMESTOCK BMS UG",
+            "alternateName": ["PrimeStock", "PrimeStock Uganda", "PrimeStock BMS"],
+            "url": "https://primestockug.com",
+            "publisher": {
+              "@id": "https://primestockug.com/#organization"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://primestockug.com/#app",
+            "name": "PRIMESTOCK BMS UG",
+            "url": "https://primestockug.com",
+            "image": "https://primestockug.com/og-banner.jpg",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, Android, iOS",
+            "description": "Offline-first Ugandan point-of-sale, multi-branch inventory, PAYE/NSSF payroll, Mobile Money billing, and URA EFRIS business management platform.",
+            "featureList": [
+              "Offline-First Point of Sale (POS) with Barcode & Thermal Receipts",
+              "Multi-Branch Stock Transfers & FEFO Batch Expiry",
+              "URA EFRIS VAT Invoicing & Tax Compliance",
+              "Uganda PAYE, NSSF & Local Service Tax Payroll",
+              "MTN Mobile Money, Airtel Money, Flutterwave & Pesapal Billing",
+              "AI Business Copilot & Smart PDF/Excel Catalog Import"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "UGX",
+              "description": "14-day free trial; paid UGX plans starting from UGX 35,000/month."
+            },
+            "publisher": {
+              "@id": "https://primestockug.com/#organization"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://primestockug.com/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is PRIMESTOCK BMS UG?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "PRIMESTOCK BMS UG (primestockug.com) is an offline-first Ugandan Business Management System and POS platform for sales, multi-branch inventory, suppliers, payroll, accounting, and URA tax compliance."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does PRIMESTOCK BMS UG work offline in Uganda?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. POS checkout, product search, and queued receipts work offline via local storage and sync automatically to the cloud once internet connectivity returns."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does PrimeStock support URA EFRIS, MTN MoMo, and Uganda PAYE/NSSF?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. PrimeStock includes VAT and URA EFRIS invoice readiness, MTN MoMo and Airtel Money payment tracking, and automated Uganda PAYE, NSSF, and LST payroll calculations."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
     <script>
@@ -70,7 +168,23 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Pre-hydration semantic overview so search bots & non-JS link crawlers immediately read brand content -->
+      <main style="font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 48px auto; padding: 24px; color: #0F1E33;">
+        <h1 style="font-size: 28px; font-weight: 800; margin: 0 0 12px;">
+          PRIMESTOCK BMS UG — Business Management System
+        </h1>
+        <p style="font-size: 16px; line-height: 1.6; color: #334155; margin: 0 0 20px;">
+          Offline-first POS, multi-branch inventory, supplier purchasing, Uganda PAYE/NSSF payroll,
+          MTN &amp; Airtel Mobile Money billing, and URA EFRIS compliance built for Ugandan businesses.
+        </p>
+        <p style="font-size: 14px; margin: 0;">
+          <a href="/features" style="color: #0F766E; font-weight: 600; margin-right: 16px;">Features &amp; UGX Pricing</a>
+          <a href="/login" style="color: #0B1F3A; font-weight: 600; margin-right: 16px;">Sign In / Free Trial</a>
+          <a href="/PrimeStock-BMS-System-Guide.pdf" style="color: #0B1F3A; font-weight: 600;">System Guide (PDF)</a>
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -296,7 +296,7 @@ export default function MasterSystemOps() {
             </p>
             <p className="text-text-muted">
               Uses server-side <code className="font-mono">FLUTTERWAVE_SECRET_KEY</code> and{' '}
-              <code className="font-mono">FLUTTERWAVE_SECRET_HASH</code> with durable disk persistence across server restarts.
+              <code className="font-mono">FLUTTERWAVE_WEBHOOK_HASH</code> with durable disk persistence across server restarts.
             </p>
           </div>
         </div>
@@ -357,7 +357,14 @@ export default function MasterSystemOps() {
             </div>
           </div>
 
-          {!serviceStatus?.configured && (
+          {serviceStatus?.configWarning && (
+            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-primary space-y-1">
+              <p className="font-bold">Sender Configuration Notice</p>
+              <p className="text-text-secondary">{serviceStatus.configWarning}</p>
+            </div>
+          )}
+
+          {serviceStatus && !serviceStatus.configured && (
             <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-primary space-y-1">
               <p className="font-bold">Environment Secrets Required for Email:</p>
               <p className="text-text-secondary">

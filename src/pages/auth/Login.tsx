@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Eye,
   EyeOff,
@@ -49,7 +49,7 @@ function GoogleLogo() {
 
 export default function Login() {
   const { loginWithGoogle, loginWithEmail, registerWithEmail, resetPassword } = useAuth();
-  const { user, isMasterAdmin, isLoading, isAuthenticating, authError, clearAuthError } = useAuthStore();
+  const { user, isMasterAdmin, isAuthenticating, authError, clearAuthError } = useAuthStore();
 
   const [mode, setMode] = useState<AuthMode>('signin');
   const [fullName, setFullName] = useState('');
@@ -79,7 +79,7 @@ export default function Login() {
 
   if (user) return <Navigate to={getDefaultRouteForUser(user, isMasterAdmin)} replace />;
 
-  const isBusy = isLoading || isAuthenticating;
+  const isBusy = isAuthenticating;
 
   const switchMode = (nextMode: AuthMode) => {
     clearAuthError();
@@ -629,6 +629,13 @@ export default function Login() {
             >
               Privacy Policy
             </button>
+            <span aria-hidden="true">·</span>
+            <Link
+              to="/features"
+              className="hover:text-accent font-semibold transition-colors"
+            >
+              Features &amp; Pricing
+            </Link>
             <span aria-hidden="true">·</span>
             <a
               href="/PrimeStock-BMS-System-Guide.pdf"

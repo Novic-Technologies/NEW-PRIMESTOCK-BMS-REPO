@@ -192,9 +192,15 @@ const EXPECTED_USER_AUTH_CODES = new Set([
   'auth/popup-closed-by-user',
   'auth/user-cancelled',
   'auth/cancelled-popup-request',
+  'auth/popup-blocked',
+  'auth/unauthorized-domain',
+  'auth/account-exists-with-different-credential',
+  'auth/operation-not-allowed',
+  'auth/internal-error',
 ]);
 
-function mapAuthErrorMessage(code: string): string {
+function mapAuthErrorMessage(code: string, provider: 'google' | 'email' = 'email'): string {
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
   switch (code) {
     case 'auth/popup-closed-by-user':
       return 'Google sign-in window was closed before completing. Click "Continue with Google" to try again.';
@@ -203,7 +209,13 @@ function mapAuthErrorMessage(code: string): string {
     case 'auth/cancelled-popup-request':
       return 'A previous sign-in request was replaced. Please complete the active sign-in window.';
     case 'auth/popup-blocked':
-      return 'Pop-up was blocked by your browser. Allow pop-ups for this site or sign in with email and password.';
+      return 'Pop-up was blocked by your browser. Allow pop-ups for this site and click "Continue with Google" again, or sign in with email and password.';
+    case 'auth/unauthorized-domain':
+      return `Google sign-in is not yet authorized for "${host}". Add "${host}" in Firebase Console -> Authentication -> Settings -> Authorized domains, or sign in with Email & Password.`;
+    case 'auth/account-exists-with-different-credential':
+      return 'An account with this email already exists using Email & Password. Sign in with your email and password instead.';
+    case 'auth/internal-error':
+      return 'Google sign-in could not complete in this browser window. Allow pop-ups and third-party cookies for this site, or open the app in a standalone tab.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
@@ -215,7 +227,9 @@ function mapAuthErrorMessage(code: string): string {
     case 'auth/weak-password':
       return 'Password is too weak. Please use at least 6 characters.';
     case 'auth/operation-not-allowed':
-      return 'Email/Password sign-in is not enabled in Firebase Console yet. Enable it under Authentication > Sign-in method.';
+      return provider === 'google'
+        ? 'Google sign-in is not enabled in Firebase Console yet. Enable Google under Authentication -> Sign-in method.'
+        : 'Email/Password sign-in is not enabled in Firebase Console yet. Enable it under Authentication -> Sign-in method.';
     case 'auth/too-many-requests':
       return 'Too many failed attempts. Please wait a moment or reset your password.';
     case 'auth/user-disabled':
@@ -333,7 +347,7 @@ async function syncAuthenticatedUser(
       const userData = userDoc.data() as User;
       if (userData.status === 'inactive') {
         clearCachedSession(firebaseUser.uid);
-        await clearAllLocalData().catch(() => {});
+        void clearAllLocalData().catch(() => {});
         await signOut(auth).catch(() => {});
         logout();
         setAuthError('Your account has been deactivated by your workspace administrator.');
@@ -350,7 +364,7 @@ async function syncAuthenticatedUser(
       })();
       const cachedUser = useAuthStore.getState().user;
       if (cachedUser && cachedUser.tenantId !== userData.tenantId) {
-        await clearAllLocalData().catch(() => {});
+        void clearAllLocalData().catch(() => {});
       }
 
       setUser(userData);
@@ -358,50 +372,74 @@ async function syncAuthenticatedUser(
         setActiveBranchId(userData.branchId || null);
       }
 
+      const cachedForUid = readCachedSession(firebaseUser.uid);
+      const hasWarmTenant = Boolean(
+        cachedForUid?.tenant && cachedForUid.tenant.id === userData.tenantId
+      );
+
+      if (hasWarmTenant && cachedForUid?.tenant) {
+        setTenant(cachedForUid.tenant);
+        applyTenantTheme(cachedForUid.tenant);
+        setAuthError(null);
+      }
+
       const tenantPath = `tenants/${userData.tenantId}`;
-      try {
-        const tenantDoc = await getDoc(doc(db, 'tenants', userData.tenantId));
-        if (tenantDoc.exists()) {
-          let loadedTenant = tenantDoc.data() as Tenant;
-          if (
-            userData.role === 'admin' &&
-            firebaseUser.email &&
-            (!loadedTenant.ownerEmail || !loadedTenant.ownerName)
-          ) {
-            const ownerPatch: Partial<Tenant> = {};
-            if (!loadedTenant.ownerEmail) ownerPatch.ownerEmail = firebaseUser.email;
-            if (!loadedTenant.ownerName) {
-              ownerPatch.ownerName = userData.name || firebaseUser.displayName || 'Business Owner';
-            }
-            loadedTenant = { ...loadedTenant, ...ownerPatch };
-            updateDoc(doc(db, 'tenants', userData.tenantId), ownerPatch).catch(() => {});
-          }
-          setTenant(loadedTenant);
-          applyTenantTheme(loadedTenant);
-          setAuthError(null);
-          writeCachedSession(firebaseUser.uid, {
-            user: userData,
-            tenant: loadedTenant,
-            isMasterAdmin: isMaster,
-          });
-        } else {
-          clearCachedSession(firebaseUser.uid);
-          setTenant(null);
-          applyTenantTheme(null);
-          if (commitToStore) {
-            setAuthError('Your business workspace could not be found or has been removed.');
-          }
-        }
-      } catch (error) {
+      const syncTenantTask = (async () => {
         try {
-          handleFirestoreError(error, OperationType.GET, tenantPath);
-        } catch (structuredError) {
-          console.error(structuredError);
+          const tenantDoc = await getDoc(doc(db, 'tenants', userData.tenantId));
+          if (tenantDoc.exists()) {
+            let loadedTenant = tenantDoc.data() as Tenant;
+            if (
+              userData.role === 'admin' &&
+              firebaseUser.email &&
+              (!loadedTenant.ownerEmail || !loadedTenant.ownerName)
+            ) {
+              const ownerPatch: Partial<Tenant> = {};
+              if (!loadedTenant.ownerEmail) ownerPatch.ownerEmail = firebaseUser.email;
+              if (!loadedTenant.ownerName) {
+                ownerPatch.ownerName = userData.name || firebaseUser.displayName || 'Business Owner';
+              }
+              loadedTenant = { ...loadedTenant, ...ownerPatch };
+              updateDoc(doc(db, 'tenants', userData.tenantId), ownerPatch).catch(() => {});
+            }
+            setTenant(loadedTenant);
+            applyTenantTheme(loadedTenant);
+            setAuthError(null);
+            writeCachedSession(firebaseUser.uid, {
+              user: userData,
+              tenant: loadedTenant,
+              isMasterAdmin: isMaster,
+            });
+          } else {
+            clearCachedSession(firebaseUser.uid);
+            setTenant(null);
+            applyTenantTheme(null);
+            if (commitToStore) {
+              setAuthError('Your business workspace could not be found or has been removed.');
+            }
+          }
+        } catch (error) {
+          try {
+            handleFirestoreError(error, OperationType.GET, tenantPath);
+          } catch (structuredError) {
+            console.error(structuredError);
+          }
+          if (!useAuthStore.getState().tenant) {
+            setAuthError('Failed to load your business workspace.');
+            toast.error('Failed to load business profile');
+          }
         }
-        if (!useAuthStore.getState().tenant) {
-          setAuthError('Failed to load your business workspace.');
-          toast.error('Failed to load business profile');
-        }
+      })();
+
+      if (hasWarmTenant) {
+        // Warm tenant already applied; refresh live doc in background so entry is immediate
+        void syncTenantTask;
+      } else {
+        // Race initial tenant fetch against a short timeout so slow network never stalls login
+        await Promise.race([
+          syncTenantTask,
+          new Promise<void>((resolve) => window.setTimeout(resolve, 2500)),
+        ]);
       }
 
       // Non-blocking background sync for legacy member directory & email uniqueness registry
@@ -548,7 +586,7 @@ async function syncAuthenticatedUser(
       clearCachedSession(firebaseUser.uid);
       clearAllHookCaches();
       resetWarmedHookScopes();
-      await clearAllLocalData().catch(() => {});
+      void clearAllLocalData().catch(() => {});
       await signOut(auth).catch(() => {});
       applyTenantTheme(null);
       logout();
@@ -750,7 +788,12 @@ export function useAuthObserver() {
     useAuthStore();
 
   useEffect(() => {
+    const bootUnlockTimer = window.setTimeout(() => {
+      setLoading(false);
+    }, 800);
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      window.clearTimeout(bootUnlockTimer);
       try {
         if (registrationSignOutPending || googlePopupInFlight || emailAuthInFlight) {
           return;
@@ -782,7 +825,10 @@ export function useAuthObserver() {
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      window.clearTimeout(bootUnlockTimer);
+      unsubscribe();
+    };
   }, [setLoading, logout, setUser, setTenant, setActiveBranchId, setMasterAdmin]);
 
   // Real-time security listener on the signed-in user's profile: enforces immediate deactivation, role & section updates
@@ -934,7 +980,7 @@ export function useAuth() {
     } catch (error) {
       pendingSignupInfo = null;
       const code = getFirebaseErrorCode(error);
-      const message = mapAuthErrorMessage(code);
+      const message = mapAuthErrorMessage(code, 'google');
 
       if (code === 'auth/popup-closed-by-user' || code === 'auth/user-cancelled') {
         setAuthError(message);
@@ -942,7 +988,7 @@ export function useAuth() {
       } else if (code === 'auth/cancelled-popup-request') {
         setAuthError(message);
       } else {
-        console.error('Google sign-in error:', code || error);
+        console.warn('Google sign-in error:', code || error);
         setAuthError(message);
         toast.error(message);
       }
@@ -1005,7 +1051,7 @@ export function useAuth() {
       if (code === 'auth/user-not-found') {
         return { ok: false, needsSignup: true, email: trimmedEmail, errorCode: code };
       }
-      const message = mapAuthErrorMessage(code);
+      const message = mapAuthErrorMessage(code, 'email');
       if (!EXPECTED_USER_AUTH_CODES.has(code)) {
         console.error('Email sign-in error:', code || error);
       }

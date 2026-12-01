@@ -15,7 +15,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!api/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|workbox-.*|.*\\.(?:png|jpg|jpeg|svg|webp|ico|pdf|woff2?)$).*)",
       "destination": "/index.html"
     }
   ],

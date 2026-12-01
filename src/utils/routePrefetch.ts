@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { AppSection, User } from '../types';
-import { ALL_SECTIONS, hasSectionAccess } from './rbac';
+import { ALL_SECTIONS, getDefaultRouteForUser, hasSectionAccess } from './rbac';
 
 const CHUNK_RELOAD_KEY = 'primestock_chunk_reload_at';
 
@@ -42,6 +42,7 @@ export function lazyImportWithRetry<T extends { default: ComponentType<any> }>(
 // Centralized lazy route loaders so App.tsx and Sidebar hover/focus/idle prefetch share exact chunks.
 export const routeLoaders = {
   login: lazyImportWithRetry(() => import('../pages/auth/Login')),
+  features: lazyImportWithRetry(() => import('../pages/public/FeaturesPage')),
   dashboard: lazyImportWithRetry(() => import('../pages/dashboard/Dashboard')),
   pos: lazyImportWithRetry(() => import('../pages/pos/POS')),
   sales: lazyImportWithRetry(() => import('../pages/sales/SalesHistory')),
@@ -69,6 +70,7 @@ export const routeLoaders = {
 
 const PATH_TO_LOADER: Record<string, () => Promise<unknown>> = {
   '/': routeLoaders.dashboard,
+  '/features': routeLoaders.features,
   '/pos': routeLoaders.pos,
   '/sales': routeLoaders.sales,
   '/inventory': routeLoaders.inventory,
@@ -119,21 +121,15 @@ export function prefetchPermittedRoutes(
 ): void {
   if (!user) return;
   if (isMasterAdmin) {
-    [
-      '/master',
-      '/master/monitoring',
-      '/master/users',
-      '/master/approvals',
-      '/master/plans',
-      '/master/payments',
-      '/master/system',
-    ].forEach(prefetchRoute);
+    ['/master', '/master/monitoring'].forEach(prefetchRoute);
     return;
   }
 
-  for (const section of Object.keys(SECTION_PATH_MAP) as AppSection[]) {
-    if (hasSectionAccess(user, section)) {
-      prefetchRoute(SECTION_PATH_MAP[section]);
-    }
+  const landingRoute = getDefaultRouteForUser(user, false);
+  if (landingRoute && PATH_TO_LOADER[landingRoute]) {
+    prefetchRoute(landingRoute);
+  }
+  if (hasSectionAccess(user, 'pos') && landingRoute !== SECTION_PATH_MAP.pos) {
+    prefetchRoute(SECTION_PATH_MAP.pos);
   }
 }

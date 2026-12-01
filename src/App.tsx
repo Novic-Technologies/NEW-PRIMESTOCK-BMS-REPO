@@ -1,11 +1,9 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { Layout } from './components/layout/Layout';
-import { MasterConsoleLayout } from './components/master/MasterConsoleLayout';
 import { TierGate } from './components/shared/TierGate';
 import { PageContentSkeleton, WorkspaceBootSkeleton } from './components/shared/Skeletons';
-import { routeLoaders, prefetchPermittedRoutes } from './utils/routePrefetch';
+import { lazyImportWithRetry, routeLoaders, prefetchPermittedRoutes } from './utils/routePrefetch';
 import { warmPermittedHookCaches } from './utils/warmHookCache';
 import { useAuthStore } from './store/authStore';
 import { useThemeStore } from './store/themeStore';
@@ -16,7 +14,18 @@ import { getCanonicalPageUrl } from './utils/domain';
 import { getDefaultRouteForUser, hasSectionAccess } from './utils/rbac';
 import { AppSection } from './types';
 
+const Layout = lazy(
+  lazyImportWithRetry(() => import('./components/layout/Layout').then((m) => ({ default: m.Layout })))
+);
+const MasterConsoleLayout = lazy(
+  lazyImportWithRetry(() =>
+    import('./components/master/MasterConsoleLayout').then((m) => ({
+      default: m.MasterConsoleLayout,
+    }))
+  )
+);
 const Login = lazy(routeLoaders.login);
+const FeaturesPage = lazy(routeLoaders.features);
 const Dashboard = lazy(routeLoaders.dashboard);
 const POS = lazy(routeLoaders.pos);
 const SalesHistory = lazy(routeLoaders.sales);
@@ -99,16 +108,59 @@ const MasterRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
+const ROUTE_SEO_META: Record<
+  string,
+  { title: string; description: string; robots: string }
+> = {
+  '/': {
+    title: 'PRIMESTOCK BMS UG — POS, Inventory & URA EFRIS Software',
+    description:
+      'Offline-first POS, multi-branch inventory, MTN & Airtel Mobile Money billing, PAYE/NSSF payroll, and URA EFRIS tax compliance built for Ugandan businesses.',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  },
+  '/features': {
+    title: 'Features, UGX Pricing & URA EFRIS FAQ | PRIMESTOCK BMS UG',
+    description:
+      'Explore offline-first POS, multi-branch inventory, Uganda PAYE/NSSF payroll, URA EFRIS readiness, and transparent UGX pricing with a 14-day free trial.',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  },
+  '/login': {
+    title: 'Sign In or Start Free Trial | PRIMESTOCK BMS UG',
+    description:
+      'Access your PRIMESTOCK BMS UG workspace or start a 14-day free trial for Ugandan POS, inventory management, Mobile Money billing, and URA compliance.',
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  },
+};
+
+function setMetaContent(selector: string, content: string) {
+  const el = document.querySelector<HTMLMetaElement>(selector);
+  if (el) el.content = content;
+}
+
 function CanonicalHeadSync() {
   const { pathname } = useLocation();
   React.useEffect(() => {
-    const url = getCanonicalPageUrl(pathname);
+    const normalizedPath =
+      pathname === '/about' || pathname === '/pricing' ? '/features' : pathname;
+    const url = getCanonicalPageUrl(normalizedPath);
+    const meta = ROUTE_SEO_META[normalizedPath] || {
+      title: 'Workspace | PRIMESTOCK BMS UG',
+      description: ROUTE_SEO_META['/'].description,
+      robots: 'noindex, nofollow',
+    };
+
+    document.title = meta.title;
+    setMetaContent('meta[name="description"]', meta.description);
+    setMetaContent('meta[name="robots"]', meta.robots);
+    setMetaContent('meta[property="og:title"]', meta.title);
+    setMetaContent('meta[property="og:description"]', meta.description);
+    setMetaContent('meta[property="og:url"]', url);
+    setMetaContent('meta[name="twitter:title"]', meta.title);
+    setMetaContent('meta[name="twitter:description"]', meta.description);
+    setMetaContent('meta[name="twitter:url"]', url);
+
     const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonicalEl) canonicalEl.href = url;
-    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (ogUrl) ogUrl.content = url;
-    const twitterUrl = document.querySelector<HTMLMetaElement>('meta[name="twitter:url"]');
-    if (twitterUrl) twitterUrl.content = url;
   }, [pathname]);
   return null;
 }
@@ -165,7 +217,24 @@ export default function App() {
       />
       <Suspense fallback={<WorkspaceBootSkeleton />}>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route
+            path="/login"
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+                <Login />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/features"
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+                <FeaturesPage />
+              </Suspense>
+            }
+          />
+          <Route path="/about" element={<Navigate to="/features" replace />} />
+          <Route path="/pricing" element={<Navigate to="/features" replace />} />
 
           {/* Dedicated Platform Governance Console for Master Admin */}
           <Route

@@ -16,6 +16,7 @@ export interface EmailServiceStatus {
   host?: string;
   fromAddress?: string;
   whatsappConfigured: boolean;
+  configWarning?: string;
 }
 
 export async function getNotificationServiceStatus(): Promise<EmailServiceStatus> {

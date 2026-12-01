@@ -12,10 +12,11 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         devOptions: {
-          enabled: true,
+          enabled: false,
         },
         includeAssets: [
           'assets/aistudio/Minimalist_Navy_Monogram_Emblem_804982e2.png',
+          'og-banner.jpg',
           'apple-touch-icon.png',
           'pwa-192x192.png',
           'pwa-512x512.png',

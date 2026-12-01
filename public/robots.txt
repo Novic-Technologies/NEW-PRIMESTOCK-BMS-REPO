@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
+Allow: /features
 Allow: /login
+Allow: /og-banner.jpg
+Allow: /PrimeStock-BMS-System-Guide.pdf
 Disallow: /api/
 Disallow: /master/
 
