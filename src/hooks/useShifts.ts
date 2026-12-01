@@ -229,7 +229,15 @@ export function useShifts() {
       entityId: shift.id,
       summary: `Closed register shift (Counted UGX ${counted.toLocaleString()}, Variance ${variance >= 0 ? '+' : ''}${variance.toLocaleString()})`,
     });
-    toast.success('Shift closed and reconciled');
+    const isBlindForUser =
+      Boolean(tenant.preferences?.blindShiftClose) &&
+      user.role !== 'admin' &&
+      user.role !== 'manager';
+    toast.success(
+      isBlindForUser
+        ? 'Shift closed and submitted for manager Z-report review'
+        : 'Shift closed and reconciled'
+    );
     return updated;
   };
 

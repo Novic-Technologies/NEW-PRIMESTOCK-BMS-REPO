@@ -18,6 +18,7 @@ import {
   Camera,
   CheckCircle2,
   Ban,
+  Barcode,
 } from 'lucide-react';
 import { useInventory } from '../../hooks/useInventory';
 import { useStockOperations } from '../../hooks/useStockOperations';
@@ -31,6 +32,7 @@ import { canManageInventoryData } from '../../utils/rbac';
 import { downloadCsv } from '../../utils/exportCsv';
 import { cn } from '../../lib/utils';
 import { NewProductModal } from '../../components/inventory/NewProductModal';
+import { BarcodeLabelPrintModal } from '../../components/inventory/BarcodeLabelPrintModal';
 import { SmartImportModal } from '../../components/shared/SmartImportModal';
 import { MobileListSkeleton, TableRowsSkeleton } from '../../components/shared/Skeletons';
 import { Product, StockAdjustment } from '../../types';
@@ -88,6 +90,10 @@ export default function Products() {
 
   // Smart AI Import Modal
   const [isImportOpen, setIsImportOpen] = useState(false);
+
+  // Barcode & Price Sticker Print Modal
+  const [isBarcodeModalOpen, setIsBarcodeModalOpen] = useState(false);
+  const [barcodeInitialProducts, setBarcodeInitialProducts] = useState<Product[]>([]);
 
   const duplicateAlerts = useMemo(
     () =>
@@ -246,9 +252,14 @@ export default function Products() {
     setIsModalOpen(true);
   };
 
+  const openBarcodePrintModal = (targets?: Product[]) => {
+    setBarcodeInitialProducts(targets && targets.length > 0 ? targets : []);
+    setIsBarcodeModalOpen(true);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold text-primary">Inventory</h1>
           <p className="text-text-muted mt-1 text-sm">
@@ -256,6 +267,15 @@ export default function Products() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => openBarcodePrintModal(filteredProducts.slice(0, 8))}
+            disabled={products.length === 0}
+            className="btn btn-secondary gap-2 text-xs sm:text-sm justify-center whitespace-nowrap"
+          >
+            <Barcode size={17} className="text-accent" />
+            <span>Print Labels</span>
+          </button>
           <button
             type="button"
             onClick={handleExport}
@@ -309,7 +329,7 @@ export default function Products() {
       </div>
 
       {duplicateAlerts.length > 0 && canManage && (
-        <div className="p-3.5 rounded-xl bg-surface-alt border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="no-print p-3.5 rounded-xl bg-surface-alt border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <span className="text-primary font-medium">
             Detected <strong>{duplicateAlerts.length}</strong> possible near-duplicate SKU pair(s) (e.g. &ldquo;{duplicateAlerts[0].primaryName}&rdquo; &amp; &ldquo;{duplicateAlerts[0].duplicateName}&rdquo;).
           </span>
@@ -320,7 +340,7 @@ export default function Products() {
       )}
 
       {skuLimitReached && (
-        <div className="p-3.5 rounded-xl bg-accent-alt/10 border border-accent-alt/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div className="no-print p-3.5 rounded-xl bg-accent-alt/10 border border-accent-alt/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <span className="text-primary font-medium">
             Product SKU limit reached for <strong>{planQuota.name}</strong> ({products.length.toLocaleString()} / {planQuota.maxProducts.toLocaleString()}).
           </span>
@@ -341,7 +361,7 @@ export default function Products() {
         editingProduct={editingProduct}
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+      <div className="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         <div className="card bg-accent/5 border-accent/20 flex items-center gap-4 p-4">
           <div className="p-3 bg-accent rounded-xl text-white shrink-0">
             <Package size={24} />
@@ -388,7 +408,7 @@ export default function Products() {
         </div>
       </div>
 
-      <div className="card p-0 overflow-hidden">
+      <div className="no-print card p-0 overflow-hidden">
         <div className="p-4 border-b border-border flex flex-col gap-3 bg-surface-alt/50">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
@@ -549,6 +569,15 @@ export default function Products() {
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
+                              onClick={() => openBarcodePrintModal([product])}
+                              title="Print Barcode & Price Sticker"
+                              aria-label={`Print barcode sticker for ${product.name}`}
+                              className="p-2 text-text-muted hover:text-accent rounded-lg hover:bg-accent/10 transition-colors"
+                            >
+                              <Barcode size={16} />
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => openAdjustModal(product)}
                               title="Logged Stock Adjustment"
                               aria-label={`Adjust stock for ${product.name}`}
@@ -680,6 +709,14 @@ export default function Products() {
                     <div className="flex flex-wrap items-center justify-end gap-1.5 pt-2 border-t border-border/60">
                       <button
                         type="button"
+                        onClick={() => openBarcodePrintModal([product])}
+                        className="btn btn-secondary py-1.5 px-2.5 min-h-[36px] text-xs gap-1"
+                      >
+                        <Barcode size={14} className="text-accent" />
+                        Label
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => openAdjustModal(product)}
                         className="btn btn-secondary py-1.5 px-2.5 min-h-[36px] text-xs gap-1"
                       >
@@ -725,7 +762,7 @@ export default function Products() {
 
       {/* Recent Inter-Branch Transfers Log (Two-Step In-Transit Workflow) */}
       {transfers.length > 0 && (
-        <div className="card p-0 overflow-hidden">
+        <div className="no-print card p-0 overflow-hidden">
           <div className="p-4 border-b border-border bg-surface-alt/40 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ArrowRightLeft size={16} className="text-primary" />
@@ -790,7 +827,7 @@ export default function Products() {
 
       {/* Logged Stock Adjustment Modal */}
       {adjustTarget && (
-        <div className="fixed inset-0 bg-primary/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="no-print fixed inset-0 bg-primary/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90dvh] border border-border">
             <div className="p-5 border-b border-border flex items-center justify-between bg-primary text-white shrink-0">
               <h3 className="text-lg font-bold text-white truncate pr-2">Adjust Stock · {adjustTarget.name}</h3>
@@ -866,7 +903,7 @@ export default function Products() {
 
       {/* Inter-Branch Stock Transfer Modal */}
       {transferTarget && (
-        <div className="fixed inset-0 bg-primary/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="no-print fixed inset-0 bg-primary/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90dvh] border border-border">
             <div className="p-5 border-b border-border flex items-center justify-between bg-primary text-white shrink-0">
               <h3 className="text-lg font-bold text-white truncate pr-2">Transfer Stock · {transferTarget.name}</h3>
@@ -985,6 +1022,16 @@ export default function Products() {
             }))
           );
         }}
+      />
+
+      {/* Barcode & UGX Price Sticker Print Modal */}
+      <BarcodeLabelPrintModal
+        isOpen={isBarcodeModalOpen}
+        onClose={() => setIsBarcodeModalOpen(false)}
+        products={products}
+        initialSelectedProducts={barcodeInitialProducts}
+        businessName={tenant?.name || 'PrimeStock Shop'}
+        effectiveBranchId={effectiveBranchId}
       />
     </div>
   );

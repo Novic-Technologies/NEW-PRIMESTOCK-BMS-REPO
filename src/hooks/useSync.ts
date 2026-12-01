@@ -5,12 +5,16 @@ import { useAuthStore } from '../store/authStore';
 import { localDb } from '../services/db';
 import { db } from '../firebase';
 import { collection, doc, setDoc, deleteDoc, onSnapshot } from 'firebase/firestore';
-import { SyncTable, Tenant } from '../types';
+import { Product, StockDeltaOperation, SyncTable, Tenant } from '../types';
 import { handleFirestoreError, OperationType } from '../utils/errorHandlers';
 import { stripUndefined } from '../utils/firestoreUtils';
 import { getUserAllowedSections } from '../utils/rbac';
 import { setSyncedDailyAiUsage } from '../utils/planLimits';
 import { fetchServerAiUsage } from '../services/aiService';
+import {
+  applyProductStockDeltaTransaction,
+  applyStockDeltaBatchToProduct,
+} from '../utils/atomicStockSync';
 import toast from 'react-hot-toast';
 
 let queueFlushInFlight = false;
@@ -51,6 +55,8 @@ export async function flushSyncQueue(tenantId: string): Promise<void> {
           try {
             if (action === 'delete') {
               await deleteDoc(doc(db, colPath, data.id));
+            } else if (action === 'stock_delta' && table === 'products') {
+              await applyProductStockDeltaTransaction(tenantId, data as StockDeltaOperation);
             } else {
               await setDoc(doc(db, colPath, data.id), stripUndefined(data));
             }
@@ -296,10 +302,21 @@ export function useSync() {
               const queuedUpserts = new Set(
                 queued.filter((q) => q.action !== 'delete' && q.data?.id).map((q) => String(q.data.id))
               );
+              const pendingStockDeltas =
+                tableName === 'products'
+                  ? queued
+                      .filter((q) => q.action === 'stock_delta' && q.data?.id)
+                      .map((q) => q.data as StockDeltaOperation)
+                  : [];
 
               const remoteItems = snapshot.docs
                 .map((d) => d.data())
-                .filter((d) => d?.id && !queuedDeletes.has(String(d.id)));
+                .filter((d) => d?.id && !queuedDeletes.has(String(d.id)))
+                .map((d) =>
+                  pendingStockDeltas.length > 0
+                    ? applyStockDeltaBatchToProduct(d as Product, pendingStockDeltas)
+                    : d
+                );
               const remoteIds = new Set(remoteItems.map((d) => String(d.id)));
               const localRows = await dexieTable.where('tenantId').equals(tenantId).toArray();
               const staleIds = localRows
@@ -311,11 +328,34 @@ export function useSync() {
                 if (remoteItems.length > 0) await dexieTable.bulkPut(remoteItems);
               });
             } else {
+              const pendingStockDeltas =
+                tableName === 'products'
+                  ? (
+                      await localDb.syncQueue
+                        .where('status')
+                        .anyOf(['pending', 'error'])
+                        .filter(
+                          (r) =>
+                            (!r.tenantId || r.tenantId === tenantId) &&
+                            r.table === 'products' &&
+                            r.action === 'stock_delta'
+                        )
+                        .toArray()
+                    )
+                      .map((r) => r.data as StockDeltaOperation)
+                      .filter((op) => Boolean(op?.id))
+                  : [];
+
               const upserts: any[] = [];
               const deletes: string[] = [];
               for (const change of snapshot.docChanges()) {
                 if (change.type === 'added' || change.type === 'modified') {
-                  upserts.push(change.doc.data());
+                  const docData = change.doc.data();
+                  upserts.push(
+                    pendingStockDeltas.length > 0
+                      ? applyStockDeltaBatchToProduct(docData as Product, pendingStockDeltas)
+                      : docData
+                  );
                 } else if (change.type === 'removed') {
                   deletes.push(change.doc.id);
                 }

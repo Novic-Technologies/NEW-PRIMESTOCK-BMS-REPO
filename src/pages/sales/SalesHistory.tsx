@@ -26,6 +26,10 @@ import {
   UgandaCheckoutModal,
 } from '../../components/checkout/UgandaCheckoutModal';
 import { SmartImportModal } from '../../components/shared/SmartImportModal';
+import {
+  SupervisorAuthorizationResult,
+  SupervisorPinModal,
+} from '../../components/pos/SupervisorPinModal';
 import { MobileListSkeleton, TableRowsSkeleton } from '../../components/shared/Skeletons';
 import { cn } from '../../lib/utils';
 import toast from 'react-hot-toast';
@@ -53,8 +57,13 @@ export default function SalesHistory() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRetryingEfris, setIsRetryingEfris] = useState(false);
   const [importEntity, setImportEntity] = useState<'sales' | 'refunds' | null>(null);
+  const [pendingRefundAuth, setPendingRefundAuth] = useState<{
+    sale: Sale;
+    reason: string;
+  } | null>(null);
 
   const canManageSales = user?.role === 'admin' || user?.role === 'manager';
+  const requireSupervisorPin = Boolean(tenant?.preferences?.requireSupervisorPinForOverrides);
 
   const customerMap = useMemo(() => {
     const map = new Map(customers.map((c) => [c.id, c]));
@@ -94,20 +103,36 @@ export default function SalesHistory() {
     };
   }, [branchScopedSales]);
 
-  const handleConfirmRefund = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!refundTarget || isSubmitting) return;
+  const executeRefund = async (
+    targetSale: Sale,
+    reason: string,
+    supervisor?: SupervisorAuthorizationResult
+  ) => {
     setIsSubmitting(true);
     try {
-      const ok = await refundSale(refundTarget.id, refundReason);
+      const annotatedReason = supervisor
+        ? `${reason.trim() || 'Customer return / voided'} (Approved by ${supervisor.name})`
+        : reason;
+      const ok = await refundSale(targetSale.id, annotatedReason);
       if (ok) {
         setRefundTarget(null);
         setRefundReason('');
-        if (selectedSale?.id === refundTarget.id) setSelectedSale(null);
+        setPendingRefundAuth(null);
+        if (selectedSale?.id === targetSale.id) setSelectedSale(null);
       }
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleConfirmRefund = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!refundTarget || isSubmitting) return;
+    if (requireSupervisorPin) {
+      setPendingRefundAuth({ sale: refundTarget, reason: refundReason });
+      return;
+    }
+    await executeRefund(refundTarget, refundReason);
   };
 
   const handleConfirmSettle = async (payload: CheckoutCompletionPayload) => {
@@ -767,6 +792,24 @@ export default function SalesHistory() {
           }}
         />
       )}
+
+      <SupervisorPinModal
+        isOpen={Boolean(pendingRefundAuth)}
+        title="Authorize Sale Refund / Void"
+        description={
+          pendingRefundAuth
+            ? `Approve full refund of ${pendingRefundAuth.sale.reference} (${formatUGX(
+                pendingRefundAuth.sale.total
+              )}) and restore inventory quantities.`
+            : ''
+        }
+        actionLabel="Approve Refund"
+        onClose={() => setPendingRefundAuth(null)}
+        onAuthorized={async (supervisor) => {
+          if (!pendingRefundAuth) return;
+          await executeRefund(pendingRefundAuth.sale, pendingRefundAuth.reason, supervisor);
+        }}
+      />
     </div>
   );
 }

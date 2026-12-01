@@ -289,4 +289,42 @@
     background: #FFFFFF !important;
     color: #0F172A !important;
   }
+  main:has(.barcode-print-portal) {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .barcode-print-portal {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    display: block !important;
+  }
+  .barcode-label-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .barcode-label-thermal {
+    break-after: page;
+    page-break-after: always;
+  }
+  .barcode-label-thermal:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }

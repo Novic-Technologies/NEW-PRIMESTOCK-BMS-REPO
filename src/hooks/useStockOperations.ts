@@ -4,8 +4,12 @@ import { doc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { localDb } from '../services/db';
 import { useAuthStore } from '../store/authStore';
-import { StockAdjustment, StockTransfer } from '../types';
-import { applyBranchStockDelta, getEffectiveStock } from '../utils/branchStock';
+import { StockAdjustment, StockDeltaOperation, StockTransfer } from '../types';
+import { getEffectiveStock } from '../utils/branchStock';
+import {
+  applyLocalProductStockDeltas,
+  applyProductStockDeltaTransaction,
+} from '../utils/atomicStockSync';
 import { computeTrialState } from '../utils/trialUtils';
 import { canAccessFeature } from '../utils/planLimits';
 import { stripUndefined } from '../utils/firestoreUtils';
@@ -58,6 +62,34 @@ export function useStockOperations() {
       subAdjustments.unsubscribe();
     };
   }, [tenant?.id]);
+
+  const persistStockDelta = async (op: StockDeltaOperation) => {
+    if (!tenant) return;
+    await applyLocalProductStockDeltas([op]);
+    if (navigator.onLine) {
+      try {
+        await applyProductStockDeltaTransaction(tenant.id, op);
+      } catch {
+        await localDb.syncQueue.add({
+          tenantId: tenant.id,
+          table: 'products',
+          action: 'stock_delta',
+          data: stripUndefined(op),
+          status: 'pending',
+          createdAt: Date.now(),
+        });
+      }
+    } else {
+      await localDb.syncQueue.add({
+        tenantId: tenant.id,
+        table: 'products',
+        action: 'stock_delta',
+        data: stripUndefined(op),
+        status: 'pending',
+        createdAt: Date.now(),
+      });
+    }
+  };
 
   const persistRecord = async (
     table: 'products' | 'stockTransfers' | 'stockAdjustments',
@@ -122,12 +154,14 @@ export function useStockOperations() {
     const cleanNew = Math.max(0, Number(params.newStock) || 0);
     const delta = cleanNew - previousStock;
 
-    const updatedStock = applyBranchStockDelta(product, targetBranch, delta, branchIds);
-    const updatedProduct = stripUndefined({
-      ...product,
-      currentStock: updatedStock.currentStock,
-      branchStock: updatedStock.branchStock,
-    });
+    const stockOp: StockDeltaOperation = {
+      id: product.id,
+      branchId: targetBranch,
+      branchIds,
+      qtyDelta: delta,
+      useFefo: false,
+      fallbackSnapshot: product,
+    };
 
     const adjustment: StockAdjustment = stripUndefined({
       id: crypto.randomUUID(),
@@ -146,7 +180,7 @@ export function useStockOperations() {
     });
 
     await Promise.all([
-      persistRecord('products', 'update', updatedProduct),
+      persistStockDelta(stockOp),
       persistRecord('stockAdjustments', 'create', adjustment),
     ]);
 
@@ -212,13 +246,14 @@ export function useStockOperations() {
     const toBranch = allBranches.find((b) => b.id === params.toBranchId);
 
     const nowIso = new Date().toISOString();
-    const afterOut = applyBranchStockDelta(product, params.fromBranchId, -qty, branchIds);
-
-    const updatedProduct = stripUndefined({
-      ...product,
-      currentStock: afterOut.currentStock,
-      branchStock: afterOut.branchStock,
-    });
+    const stockOp: StockDeltaOperation = {
+      id: product.id,
+      branchId: params.fromBranchId,
+      branchIds,
+      qtyDelta: -qty,
+      useFefo: false,
+      fallbackSnapshot: product,
+    };
 
     const transfer: StockTransfer = stripUndefined({
       id: crypto.randomUUID(),
@@ -238,7 +273,7 @@ export function useStockOperations() {
     });
 
     await Promise.all([
-      persistRecord('products', 'update', updatedProduct),
+      persistStockDelta(stockOp),
       persistRecord('stockTransfers', 'create', transfer),
     ]);
 
@@ -280,14 +315,16 @@ export function useStockOperations() {
 
     const allBranches = await localDb.branches.where('tenantId').equals(tenant.id).toArray();
     const branchIds = allBranches.map((b) => b.id);
-    const afterIn = applyBranchStockDelta(product, transfer.toBranchId, transfer.quantity, branchIds);
     const nowIso = new Date().toISOString();
 
-    const updatedProduct = stripUndefined({
-      ...product,
-      currentStock: afterIn.currentStock,
-      branchStock: afterIn.branchStock,
-    });
+    const stockOp: StockDeltaOperation = {
+      id: product.id,
+      branchId: transfer.toBranchId,
+      branchIds,
+      qtyDelta: transfer.quantity,
+      useFefo: false,
+      fallbackSnapshot: product,
+    };
 
     const completedTransfer: StockTransfer = stripUndefined({
       ...transfer,
@@ -298,7 +335,7 @@ export function useStockOperations() {
     });
 
     await Promise.all([
-      persistRecord('products', 'update', updatedProduct),
+      persistStockDelta(stockOp),
       persistRecord('stockTransfers', 'update', completedTransfer),
     ]);
 
@@ -340,16 +377,14 @@ export function useStockOperations() {
     if (product) {
       const allBranches = await localDb.branches.where('tenantId').equals(tenant.id).toArray();
       const branchIds = allBranches.map((b) => b.id);
-      const restored = applyBranchStockDelta(product, transfer.fromBranchId, transfer.quantity, branchIds);
-      await persistRecord(
-        'products',
-        'update',
-        stripUndefined({
-          ...product,
-          currentStock: restored.currentStock,
-          branchStock: restored.branchStock,
-        })
-      );
+      await persistStockDelta({
+        id: product.id,
+        branchId: transfer.fromBranchId,
+        branchIds,
+        qtyDelta: transfer.quantity,
+        useFefo: false,
+        fallbackSnapshot: product,
+      });
     }
 
     const cancelled: StockTransfer = stripUndefined({

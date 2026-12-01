@@ -26,6 +26,8 @@ import {
   SlidersHorizontal,
   ChevronUp,
   ChevronDown,
+  Pencil,
+  EyeOff,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useInventory } from '../../hooks/useInventory';
@@ -58,6 +60,10 @@ import {
   CheckoutCompletionPayload,
   UgandaCheckoutModal,
 } from '../../components/checkout/UgandaCheckoutModal';
+import {
+  SupervisorAuthorizationResult,
+  SupervisorPinModal,
+} from '../../components/pos/SupervisorPinModal';
 import { cn } from '../../lib/utils';
 import { BusinessRole, EodDigestResult, Sale } from '../../types';
 import toast from 'react-hot-toast';
@@ -78,6 +84,7 @@ export default function POS() {
     addToCart,
     removeFromCart,
     updateQuantity,
+    updateItemPrice,
     parkCurrentCart,
     resumeHeldCart,
     discardHeldCart,
@@ -128,8 +135,9 @@ export default function POS() {
   const [isGeneratingDigest, setIsGeneratingDigest] = useState(false);
   const [isRetryingEfris, setIsRetryingEfris] = useState(false);
 
-  // Cashier Quick-Switch PIN state
+  // Cashier Quick-Switch PIN & Supervisor Override state
   const staffPinsEnabled = Boolean(tenant?.preferences?.staffPinsEnabled);
+  const requireSupervisorPin = Boolean(tenant?.preferences?.requireSupervisorPinForOverrides);
   const [activeCashier, setActiveCashier] = useState<{
     uid: string;
     name: string;
@@ -140,6 +148,23 @@ export default function POS() {
   const [switchPinInput, setSwitchPinInput] = useState('');
   const [switchPinError, setSwitchPinError] = useState<string | null>(null);
   const [isVerifyingPin, setIsVerifyingPin] = useState(false);
+
+  const [priceEditTarget, setPriceEditTarget] = useState<{
+    productId: string;
+    name: string;
+    currentPrice: number;
+    defaultPrice: number;
+  } | null>(null);
+  const [priceEditInput, setPriceEditInput] = useState('');
+  const [pendingOverride, setPendingOverride] = useState<{
+    title: string;
+    description: string;
+    actionLabel: string;
+    actionCode: string;
+    auditSummary: string;
+    entityId?: string;
+    onApprove: (supervisor: SupervisorAuthorizationResult) => void;
+  } | null>(null);
 
   useEffect(() => {
     const state = location.state as { aiOrderDraft?: ParsedOrderDraftResult } | null;
@@ -190,6 +215,8 @@ export default function POS() {
         !showOpenShiftModal &&
         !showCloseShiftModal &&
         !showSwitchCashierModal &&
+        !priceEditTarget &&
+        !pendingOverride &&
         !completedSale
       ) {
         e.preventDefault();
@@ -206,6 +233,8 @@ export default function POS() {
     showOpenShiftModal,
     showCloseShiftModal,
     showSwitchCashierModal,
+    priceEditTarget,
+    pendingOverride,
     completedSale,
   ]);
 
@@ -216,6 +245,10 @@ export default function POS() {
 
   const currentOperator =
     activeCashier || (user ? { uid: user.uid, name: user.name, role: user.role } : null);
+  const isOperatorSupervisor =
+    currentOperator?.role === 'admin' || currentOperator?.role === 'manager';
+  const isBlindCloseActive =
+    Boolean(tenant?.preferences?.blindShiftClose) && !isOperatorSupervisor;
 
   const categories = useMemo(() => {
     const cats = new Set(products.map((p) => p.category || 'Uncategorized'));
@@ -534,7 +567,7 @@ export default function POS() {
           topSellingProducts: [],
           customerReceivablesUgx: customers.reduce((s, c) => s + (c.currentBalance || 0), 0),
           supplierPayablesUgx: suppliers.reduce((s, sup) => s + (sup.currentBalance || 0), 0),
-          openShiftCashUgx: activeShift ? activeShift.expectedCash : null,
+          openShiftCashUgx: activeShift && !isBlindCloseActive ? activeShift.expectedCash : null,
         },
       });
       setEodDigest(digest);
@@ -545,11 +578,153 @@ export default function POS() {
     }
   };
 
+  const logSupervisorOverrideAudit = (
+    supervisor: SupervisorAuthorizationResult,
+    actionCode: string,
+    summary: string,
+    entityId?: string
+  ) => {
+    if (!tenant || !user) return;
+    void logWorkspaceAudit({
+      tenantId: tenant.id,
+      branchId: effectiveBranchId || undefined,
+      actorId: user.uid,
+      actorName: user.name,
+      actorRole: user.role,
+      action: actionCode,
+      entityType: 'pos',
+      entityId,
+      summary: `${summary} · Approved by ${supervisor.name} (${
+        ROLE_META[supervisor.role]?.label || supervisor.role
+      }${supervisor.method === 'signed_in_admin' ? ' session' : ' PIN'})`,
+    });
+  };
+
   const handleApplyDiscount = (e: React.FormEvent) => {
     e.preventDefault();
     const numeric = Math.max(0, Number(discountInput) || 0);
-    setDiscount(Math.min(numeric, subtotal));
+    const clamped = Math.min(numeric, subtotal);
+
+    if (requireSupervisorPin && clamped > 0 && clamped !== discount) {
+      setShowDiscountModal(false);
+      setPendingOverride({
+        title: 'Authorize POS Discount',
+        description: `Approve a ticket discount of ${formatUGX(clamped)} on a ${formatUGX(
+          subtotal
+        )} cart (new total ${formatUGX(Math.max(0, subtotal - clamped))}).`,
+        actionLabel: 'Approve Discount',
+        actionCode: 'POS_DISCOUNT_OVERRIDE',
+        auditSummary: `POS discount of UGX ${clamped.toLocaleString()} applied`,
+        onApprove: (supervisor) => {
+          setDiscount(clamped);
+          setPendingOverride(null);
+          logSupervisorOverrideAudit(
+            supervisor,
+            'POS_DISCOUNT_OVERRIDE',
+            `Applied POS discount of UGX ${clamped.toLocaleString()} on subtotal UGX ${subtotal.toLocaleString()}`
+          );
+          toast.success(`Discount approved (${supervisor.name})`);
+        },
+      });
+      return;
+    }
+
+    setDiscount(clamped);
     setShowDiscountModal(false);
+  };
+
+  const handleSubmitPriceEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!priceEditTarget) return;
+    const cleanPrice = Math.max(0, Math.round(Number(priceEditInput) || 0));
+    if (cleanPrice === priceEditTarget.currentPrice) {
+      setPriceEditTarget(null);
+      return;
+    }
+
+    const target = priceEditTarget;
+    if (requireSupervisorPin) {
+      setPriceEditTarget(null);
+      setPendingOverride({
+        title: 'Authorize Price Override',
+        description: `Change "${target.name}" unit price from ${formatUGX(
+          target.currentPrice
+        )} to ${formatUGX(cleanPrice)}.`,
+        actionLabel: 'Approve Price Edit',
+        actionCode: 'POS_PRICE_OVERRIDE',
+        auditSummary: `Line price override for ${target.name}`,
+        entityId: target.productId,
+        onApprove: (supervisor) => {
+          updateItemPrice(target.productId, cleanPrice);
+          setPendingOverride(null);
+          logSupervisorOverrideAudit(
+            supervisor,
+            'POS_PRICE_OVERRIDE',
+            `Price override on ${target.name}: UGX ${target.currentPrice.toLocaleString()} -> UGX ${cleanPrice.toLocaleString()}`,
+            target.productId
+          );
+          toast.success(`Price updated (${supervisor.name})`);
+        },
+      });
+      return;
+    }
+
+    updateItemPrice(target.productId, cleanPrice);
+    setPriceEditTarget(null);
+  };
+
+  const requestVoidCartItem = (productId: string, itemName: string) => {
+    if (!requireSupervisorPin) {
+      removeFromCart(productId);
+      return;
+    }
+    setPendingOverride({
+      title: 'Authorize Item Void',
+      description: `Remove "${itemName}" from the active register ticket.`,
+      actionLabel: 'Approve Void',
+      actionCode: 'POS_ITEM_VOID',
+      auditSummary: `Voided cart item ${itemName}`,
+      entityId: productId,
+      onApprove: (supervisor) => {
+        removeFromCart(productId);
+        setPendingOverride(null);
+        logSupervisorOverrideAudit(
+          supervisor,
+          'POS_ITEM_VOID',
+          `Voided line item "${itemName}" from POS cart`,
+          productId
+        );
+        toast.success(`Item voided (${supervisor.name})`);
+      },
+    });
+  };
+
+  const requestClearCart = () => {
+    if (cart.length === 0) return;
+    if (!requireSupervisorPin) {
+      clearCart();
+      return;
+    }
+    const snapshotCount = cart.reduce((s, i) => s + i.quantity, 0);
+    setPendingOverride({
+      title: 'Authorize Clear Ticket',
+      description: `Clear all ${snapshotCount} item(s) (${formatUGX(
+        total
+      )}) from the active register ticket.`,
+      actionLabel: 'Approve Clear',
+      actionCode: 'POS_CART_CLEARED',
+      auditSummary: `Cleared ${snapshotCount} item(s) worth UGX ${total.toLocaleString()}`,
+      onApprove: (supervisor) => {
+        clearCart();
+        setPendingOverride(null);
+        logSupervisorOverrideAudit(
+          supervisor,
+          'POS_CART_CLEARED',
+          `Cleared POS cart (${snapshotCount} units, UGX ${total.toLocaleString()})`
+        );
+        toast.success(`Cart cleared (${supervisor.name})`);
+      },
+    });
   };
 
   const handleThermalPrint = async () => {
@@ -608,8 +783,30 @@ export default function POS() {
                     {item.name}
                   </p>
                   <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-text-muted font-mono tabular-nums">
-                    <span>{formatUGX(item.appliedPrice)}</span>
-                    {item.priceTier !== 'retail' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPriceEditTarget({
+                          productId: item.id,
+                          name: item.name,
+                          currentPrice: item.appliedPrice,
+                          defaultPrice: item.sellingPrice,
+                        });
+                        setPriceEditInput(String(item.appliedPrice));
+                      }}
+                      title="Edit unit selling price"
+                      aria-label={`Edit price for ${item.name}`}
+                      className="inline-flex items-center gap-1 hover:text-accent transition-colors"
+                    >
+                      <span>{formatUGX(item.appliedPrice)}</span>
+                      <Pencil size={11} />
+                    </button>
+                    {item.customPrice && (
+                      <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[9px] font-sans font-bold uppercase">
+                        Edited
+                      </span>
+                    )}
+                    {!item.customPrice && item.priceTier !== 'retail' && (
                       <span className="px-1.5 py-0.2 rounded bg-accent/15 text-accent text-[9px] font-sans font-bold uppercase">
                         {item.priceTier}
                       </span>
@@ -623,7 +820,13 @@ export default function POS() {
                   <button
                     type="button"
                     aria-label={`Decrease ${item.name} quantity`}
-                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                    onClick={() => {
+                      if (item.quantity <= 1) {
+                        requestVoidCartItem(item.id, item.name);
+                      } else {
+                        updateQuantity(item.id, item.quantity - 1);
+                      }
+                    }}
                     className="w-8 h-8 flex items-center justify-center hover:bg-surface-alt rounded transition-colors text-text-muted hover:text-primary"
                   >
                     <Minus size={14} />
@@ -643,7 +846,7 @@ export default function POS() {
                 <button
                   type="button"
                   aria-label={`Remove ${item.name}`}
-                  onClick={() => removeFromCart(item.id)}
+                  onClick={() => requestVoidCartItem(item.id, item.name)}
                   className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center text-text-muted hover:text-danger rounded-lg hover:bg-danger/10 transition-colors shrink-0"
                 >
                   <Trash2 size={15} />
@@ -745,7 +948,7 @@ export default function POS() {
         <div className="grid grid-cols-4 gap-2 pt-1">
           <button
             type="button"
-            onClick={clearCart}
+            onClick={requestClearCart}
             disabled={cart.length === 0}
             className="btn btn-secondary py-2.5 text-xs font-bold col-span-1"
           >
@@ -898,12 +1101,19 @@ export default function POS() {
                   </span>
                   {activeShift && (
                     <>
-                      <span className="text-text-secondary">
-                        Drawer:{' '}
-                        <strong className="text-primary font-mono tabular-nums">
-                          {formatUGX(activeShift.expectedCash)}
-                        </strong>
-                      </span>
+                      {isBlindCloseActive ? (
+                        <span className="inline-flex items-center gap-1 text-text-secondary">
+                          <EyeOff size={12} className="text-text-muted" />
+                          <span>Drawer: Blind Count</span>
+                        </span>
+                      ) : (
+                        <span className="text-text-secondary">
+                          Drawer:{' '}
+                          <strong className="text-primary font-mono tabular-nums">
+                            {formatUGX(activeShift.expectedCash)}
+                          </strong>
+                        </span>
+                      )}
                       <span className="text-text-muted font-mono tabular-nums">
                         {activeShift.salesCount} {activeShift.salesCount === 1 ? 'sale' : 'sales'}
                       </span>
@@ -931,7 +1141,9 @@ export default function POS() {
                     <button
                       type="button"
                       onClick={() => {
-                        setClosingCashInput(String(activeShift.expectedCash));
+                        setClosingCashInput(
+                          isBlindCloseActive ? '' : String(activeShift.expectedCash)
+                        );
                         setEodDigest(null);
                         setShowCloseShiftModal(true);
                       }}
@@ -1192,7 +1404,13 @@ export default function POS() {
                             <button
                               type="button"
                               aria-label={`Decrease ${product.name}`}
-                              onClick={() => updateQuantity(product.id, inCartQty - 1)}
+                              onClick={() => {
+                                if (inCartQty <= 1) {
+                                  requestVoidCartItem(product.id, product.name);
+                                } else {
+                                  updateQuantity(product.id, inCartQty - 1);
+                                }
+                              }}
                               className="w-6 h-6 flex items-center justify-center rounded hover:bg-surface-alt text-primary"
                             >
                               <Minus size={12} />
@@ -1759,44 +1977,60 @@ export default function POS() {
               </button>
             </div>
             <form onSubmit={handleCloseShift} className="p-5 space-y-4 overflow-y-auto">
-              <div className="bg-surface-alt rounded-xl p-4 space-y-2 text-sm border border-border">
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Opening Float</span>
-                  <span className="font-mono tabular-nums font-semibold text-primary">
-                    {formatUGX(activeShift.openingFloat)}
-                  </span>
+              {isBlindCloseActive ? (
+                <div className="bg-surface-alt rounded-xl p-4 space-y-2 text-xs border border-border">
+                  <div className="flex items-center gap-2 font-bold text-primary">
+                    <EyeOff size={15} className="text-accent shrink-0" />
+                    <span>Blind Shift Close Active</span>
+                  </div>
+                  <p className="text-text-secondary">
+                    Count all physical cash currently in the drawer without comparing against expected totals. Management will review the full Z-report variance after submission.
+                  </p>
+                  <div className="pt-2 border-t border-border/70 flex justify-between text-text-muted font-mono tabular-nums">
+                    <span>Tickets recorded this shift</span>
+                    <span className="font-bold text-primary">{activeShift.salesCount}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Cash Sales</span>
-                  <span className="font-mono tabular-nums font-semibold text-primary">
-                    {formatUGX(activeShift.cashSales)}
-                  </span>
+              ) : (
+                <div className="bg-surface-alt rounded-xl p-4 space-y-2 text-sm border border-border">
+                  <div className="flex justify-between">
+                    <span className="text-text-secondary">Opening Float</span>
+                    <span className="font-mono tabular-nums font-semibold text-primary">
+                      {formatUGX(activeShift.openingFloat)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-secondary">Cash Sales</span>
+                    <span className="font-mono tabular-nums font-semibold text-primary">
+                      {formatUGX(activeShift.cashSales)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-secondary">Mobile Money</span>
+                    <span className="font-mono tabular-nums font-semibold text-primary">
+                      {formatUGX(activeShift.mobileMoneySales)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-secondary">Card / Bank</span>
+                    <span className="font-mono tabular-nums font-semibold text-primary">
+                      {formatUGX(activeShift.cardSales)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-text-secondary">Customer Credit</span>
+                    <span className="font-mono tabular-nums font-semibold text-primary">
+                      {formatUGX(activeShift.creditSales)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-border font-bold">
+                    <span className="text-primary">Expected Cash in Drawer</span>
+                    <span className="font-mono tabular-nums text-accent">
+                      {formatUGX(activeShift.expectedCash)}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Mobile Money</span>
-                  <span className="font-mono tabular-nums font-semibold text-primary">
-                    {formatUGX(activeShift.mobileMoneySales)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Card / Bank</span>
-                  <span className="font-mono tabular-nums font-semibold text-primary">
-                    {formatUGX(activeShift.cardSales)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Customer Credit</span>
-                  <span className="font-mono tabular-nums font-semibold text-primary">
-                    {formatUGX(activeShift.creditSales)}
-                  </span>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-border font-bold">
-                  <span className="text-primary">Expected Cash in Drawer</span>
-                  <span className="font-mono tabular-nums text-accent">
-                    {formatUGX(activeShift.expectedCash)}
-                  </span>
-                </div>
-              </div>
+              )}
 
               <div>
                 <label className="block text-sm font-bold text-primary mb-1">
@@ -1806,11 +2040,13 @@ export default function POS() {
                   type="number"
                   min={0}
                   required
+                  placeholder={isBlindCloseActive ? 'Enter counted drawer total' : undefined}
                   className="input font-mono tabular-nums"
                   value={closingCashInput}
                   onChange={(e) => setClosingCashInput(e.target.value)}
+                  autoFocus={isBlindCloseActive}
                 />
-                {closingCashInput !== '' && (
+                {!isBlindCloseActive && closingCashInput !== '' && (
                   <p
                     className={cn(
                       'text-xs font-bold mt-1 font-mono tabular-nums',
@@ -2010,6 +2246,71 @@ export default function POS() {
           </div>
         </div>
       )}
+
+      {/* Line-Item Unit Price Override Modal */}
+      {priceEditTarget && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+          <div className="bg-surface border border-border rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl flex flex-col max-h-[90dvh]">
+            <div className="p-5 border-b border-border flex items-center justify-between bg-primary text-white shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-white truncate">Edit Unit Price</h3>
+                <p className="text-[11px] text-white/75 truncate">{priceEditTarget.name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPriceEditTarget(null)}
+                className="p-1 hover:bg-white/10 rounded-lg shrink-0"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmitPriceEdit} className="p-5 space-y-4 overflow-y-auto">
+              <div>
+                <label className="block text-sm font-bold text-primary mb-1.5">
+                  New Unit Selling Price (UGX)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  required
+                  className="input font-mono tabular-nums"
+                  value={priceEditInput}
+                  onChange={(e) => setPriceEditInput(e.target.value)}
+                  autoFocus
+                />
+                <p className="text-xs text-text-muted mt-1 font-mono tabular-nums">
+                  Shelf price: {formatUGX(priceEditTarget.defaultPrice)}
+                  {requireSupervisorPin ? ' · Supervisor PIN required on save' : ''}
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPriceEditTarget(null)}
+                  className="btn btn-secondary flex-1"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary flex-1">
+                  {requireSupervisorPin ? 'Verify & Update' : 'Update Price'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Manager / Admin Supervisor PIN Override Modal */}
+      <SupervisorPinModal
+        isOpen={Boolean(pendingOverride)}
+        title={pendingOverride?.title || 'Supervisor Authorization'}
+        description={pendingOverride?.description || ''}
+        actionLabel={pendingOverride?.actionLabel || 'Authorize'}
+        onClose={() => setPendingOverride(null)}
+        onAuthorized={(supervisor) => {
+          pendingOverride?.onApprove(supervisor);
+        }}
+      />
     </div>
   );
 }

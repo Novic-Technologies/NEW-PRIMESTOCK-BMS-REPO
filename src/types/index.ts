@@ -100,6 +100,8 @@ export interface TenantPreferences {
   thermalPrintMode?: 'serial' | 'bluetooth' | 'rawbt' | 'browser';
   cashDrawerKickEnabled?: boolean;
   staffPinsEnabled?: boolean;
+  blindShiftClose?: boolean;
+  requireSupervisorPinForOverrides?: boolean;
   receiptFooter?: string;
   taxEnabled?: boolean;
   taxRate?: number;
@@ -577,11 +579,21 @@ export type SyncTable =
   | 'auditLogs'
   | 'aiChats';
 
+export interface StockDeltaOperation {
+  id: string;
+  branchId?: string | null;
+  branchIds?: string[];
+  qtyDelta: number;
+  useFefo?: boolean;
+  fallbackBatch?: { batchNumber?: string; expiryDate?: string };
+  fallbackSnapshot?: Product;
+}
+
 export interface SyncRecord {
   id?: number;
   tenantId: string;
   table: SyncTable;
-  action: 'create' | 'update' | 'delete';
+  action: 'create' | 'update' | 'delete' | 'stock_delta';
   data: any;
   status: 'pending' | 'synced' | 'error';
   errorMessage?: string;

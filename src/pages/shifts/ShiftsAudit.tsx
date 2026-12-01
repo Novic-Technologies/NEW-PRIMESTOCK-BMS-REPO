@@ -24,6 +24,7 @@ export default function ShiftsAudit() {
   const { activeBranchId, branches } = useBranches();
 
   const canViewAudit = user?.role === 'admin' || user?.role === 'manager';
+  const isBlindCashierView = Boolean(tenant?.preferences?.blindShiftClose) && !canViewAudit;
   const [activeTab, setActiveTab] = useState<'shifts' | 'audit'>('shifts');
   const [auditSearch, setAuditSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
@@ -166,36 +167,46 @@ export default function ShiftsAudit() {
                     )}
                   </div>
                   <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-surface-alt/50 border border-border/60 text-xs">
-                    <div>
-                      <p className="text-[10px] uppercase text-text-muted font-semibold">Float</p>
-                      <p className="font-mono tabular-nums font-medium">{formatUGX(shift.openingFloat)}</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] uppercase text-text-muted font-semibold">Expected</p>
-                      <p className="font-mono tabular-nums font-bold text-primary">
-                        {formatUGX(shift.expectedCash)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[10px] uppercase text-text-muted font-semibold">Variance</p>
-                      {shift.variance === undefined ? (
-                        <span className="font-mono text-text-muted">-</span>
-                      ) : (
-                        <span
-                          className={cn(
-                            'font-mono tabular-nums font-bold',
-                            shift.variance === 0
-                              ? 'text-accent'
-                              : shift.variance > 0
-                              ? 'text-primary'
-                              : 'text-danger'
+                    {isBlindCashierView && shift.status === 'open' ? (
+                      <div className="col-span-3 text-center text-text-muted py-1 font-medium">
+                        Blind count active · Expected cash &amp; variance hidden until closed
+                      </div>
+                    ) : (
+                      <>
+                        <div>
+                          <p className="text-[10px] uppercase text-text-muted font-semibold">Float</p>
+                          <p className="font-mono tabular-nums font-medium">
+                            {formatUGX(shift.openingFloat)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] uppercase text-text-muted font-semibold">Expected</p>
+                          <p className="font-mono tabular-nums font-bold text-primary">
+                            {formatUGX(shift.expectedCash)}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[10px] uppercase text-text-muted font-semibold">Variance</p>
+                          {shift.variance === undefined ? (
+                            <span className="font-mono text-text-muted">-</span>
+                          ) : (
+                            <span
+                              className={cn(
+                                'font-mono tabular-nums font-bold',
+                                shift.variance === 0
+                                  ? 'text-accent'
+                                  : shift.variance > 0
+                                  ? 'text-primary'
+                                  : 'text-danger'
+                              )}
+                            >
+                              {shift.variance >= 0 ? '+' : ''}
+                              {formatUGX(shift.variance)}
+                            </span>
                           )}
-                        >
-                          {shift.variance >= 0 ? '+' : ''}
-                          {formatUGX(shift.variance)}
-                        </span>
-                      )}
-                    </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                   <div className="flex justify-end">
                     <button
@@ -249,9 +260,15 @@ export default function ShiftsAudit() {
                           <div className="text-text-muted">Closed: {formatDate(shift.closedAt)}</div>
                         )}
                       </td>
-                      <td className="px-6 py-4 font-mono tabular-nums">{formatUGX(shift.openingFloat)}</td>
+                      <td className="px-6 py-4 font-mono tabular-nums">
+                        {isBlindCashierView && shift.status === 'open'
+                          ? 'Hidden'
+                          : formatUGX(shift.openingFloat)}
+                      </td>
                       <td className="px-6 py-4 font-mono tabular-nums font-bold text-primary">
-                        {formatUGX(shift.expectedCash)}
+                        {isBlindCashierView && shift.status === 'open'
+                          ? 'Blind Shift'
+                          : formatUGX(shift.expectedCash)}
                       </td>
                       <td className="px-6 py-4 font-mono tabular-nums">
                         {shift.variance === undefined ? (
@@ -489,68 +506,76 @@ export default function ShiftsAudit() {
                 )}
               </div>
 
-              <div className="space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Opening Float</span>
-                  <span className="font-mono tabular-nums font-semibold">
-                    {formatUGX(selectedShift.openingFloat)}
-                  </span>
+              {isBlindCashierView && selectedShift.status === 'open' ? (
+                <div className="p-4 rounded-xl bg-surface-alt border border-border text-xs text-text-secondary text-center">
+                  Blind shift close is enabled. Opening float, cash sales breakdown, and expected drawer cash remain hidden until the shift is closed.
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Cash Sales</span>
-                  <span className="font-mono tabular-nums font-semibold">
-                    {formatUGX(selectedShift.cashSales)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Mobile Money Sales</span>
-                  <span className="font-mono tabular-nums font-semibold">
-                    {formatUGX(selectedShift.mobileMoneySales)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Card / Bank Sales</span>
-                  <span className="font-mono tabular-nums font-semibold">
-                    {formatUGX(selectedShift.cardSales)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-text-secondary">Customer Credit Sales</span>
-                  <span className="font-mono tabular-nums font-semibold">
-                    {formatUGX(selectedShift.creditSales)}
-                  </span>
-                </div>
-              </div>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-text-secondary">Opening Float</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {formatUGX(selectedShift.openingFloat)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-text-secondary">Cash Sales</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {formatUGX(selectedShift.cashSales)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-text-secondary">Mobile Money Sales</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {formatUGX(selectedShift.mobileMoneySales)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-text-secondary">Card / Bank Sales</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {formatUGX(selectedShift.cardSales)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-text-secondary">Customer Credit Sales</span>
+                      <span className="font-mono tabular-nums font-semibold">
+                        {formatUGX(selectedShift.creditSales)}
+                      </span>
+                    </div>
+                  </div>
 
-              <div className="border-t border-border pt-3 space-y-1.5">
-                <div className="flex justify-between font-bold text-primary">
-                  <span>Expected Cash in Drawer</span>
-                  <span className="font-mono tabular-nums">{formatUGX(selectedShift.expectedCash)}</span>
-                </div>
-                {selectedShift.closingCash !== undefined && (
-                  <div className="flex justify-between font-bold text-primary">
-                    <span>Counted Closing Cash</span>
-                    <span className="font-mono tabular-nums">{formatUGX(selectedShift.closingCash)}</span>
+                  <div className="border-t border-border pt-3 space-y-1.5">
+                    <div className="flex justify-between font-bold text-primary">
+                      <span>Expected Cash in Drawer</span>
+                      <span className="font-mono tabular-nums">{formatUGX(selectedShift.expectedCash)}</span>
+                    </div>
+                    {selectedShift.closingCash !== undefined && (
+                      <div className="flex justify-between font-bold text-primary">
+                        <span>Counted Closing Cash</span>
+                        <span className="font-mono tabular-nums">{formatUGX(selectedShift.closingCash)}</span>
+                      </div>
+                    )}
+                    {selectedShift.variance !== undefined && (
+                      <div className="flex justify-between font-bold">
+                        <span>Cash Variance</span>
+                        <span
+                          className={cn(
+                            'font-mono tabular-nums',
+                            selectedShift.variance === 0 ? 'text-accent' : 'text-danger'
+                          )}
+                        >
+                          {selectedShift.variance >= 0 ? '+' : ''}
+                          {formatUGX(selectedShift.variance)}
+                        </span>
+                      </div>
+                    )}
+                    {selectedShift.notes && (
+                      <p className="text-xs text-text-muted pt-2">Notes: {selectedShift.notes}</p>
+                    )}
                   </div>
-                )}
-                {selectedShift.variance !== undefined && (
-                  <div className="flex justify-between font-bold">
-                    <span>Cash Variance</span>
-                    <span
-                      className={cn(
-                        'font-mono tabular-nums',
-                        selectedShift.variance === 0 ? 'text-accent' : 'text-danger'
-                      )}
-                    >
-                      {selectedShift.variance >= 0 ? '+' : ''}
-                      {formatUGX(selectedShift.variance)}
-                    </span>
-                  </div>
-                )}
-                {selectedShift.notes && (
-                  <p className="text-xs text-text-muted pt-2">Notes: {selectedShift.notes}</p>
-                )}
-              </div>
+                </>
+              )}
             </div>
             <div className="p-4 bg-surface-alt border-t border-border flex gap-3 no-print shrink-0">
               <button

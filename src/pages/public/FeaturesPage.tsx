@@ -77,6 +77,29 @@ const FAQS = [
     q: 'Does PrimeStock support Ugandan taxes, PAYE, and NSSF?',
     a: 'Yes. PrimeStock includes configurable VAT computation, URA EFRIS invoice fields, and built-in Uganda PAYE and NSSF (5% / 10%) payroll deduction calculations.',
   },
+  {
+    q: 'Who builds and maintains PRIMESTOCK BMS UG?',
+    a: 'PRIMESTOCK BMS UG is engineered and supported by Novic Technologies LTD in the Republic of Uganda (support@primestockug.com).',
+  },
+];
+
+const INDUSTRIES_SERVED = [
+  {
+    name: 'Retail Shops, Supermarkets & Mini-Marts',
+    keywords: 'Barcode counter till, split Cash/MoMo payments, shift cash drops, 58mm/80mm thermal receipts.',
+  },
+  {
+    name: 'Pharmacies, Clinics & Agro-Vet Stores',
+    keywords: 'FEFO batch & expiry warnings, lot-level stock tracking, supplier GRN verification.',
+  },
+  {
+    name: 'Hardware, Auto Spares & Electronics',
+    keywords: 'SKU lookup, wholesale vs retail pricing tiers, customer credit limits & debt follow-up.',
+  },
+  {
+    name: 'Wholesalers, Boutiques & Multi-Branch Chains',
+    keywords: 'Inter-branch in-transit transfers, branch profit comparison, Smart PDF/Excel stock import.',
+  },
 ];
 
 export default function FeaturesPage() {
@@ -163,8 +186,8 @@ export default function FeaturesPage() {
               Complete Business Operations in One Platform
             </h2>
             <p className="mt-2 text-text-secondary">
-              Designed by Novic Technologies for real Ugandan retail stores, supermarkets,
-              pharmacies, hardware shops, and multi-branch distributors.
+              Designed by Novic Technologies LTD for Ugandan retail stores, supermarkets,
+              pharmacies, hardware shops, boutiques, and multi-branch wholesale distributors.
             </p>
           </div>
 
@@ -184,6 +207,23 @@ export default function FeaturesPage() {
                 </article>
               );
             })}
+          </div>
+
+          <div className="mt-12 rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-soft">
+            <h3 className="text-xl font-bold text-primary">
+              Built for Every Ugandan Business Size — From Single Shop Counters to Multi-Branch Teams
+            </h3>
+            <p className="mt-2 text-sm text-text-secondary">
+              Operating across Kampala, Wakiso, Entebbe, Jinja, Mbarara, Gulu, Mbale, Lira, and East Africa.
+            </p>
+            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {INDUSTRIES_SERVED.map((ind) => (
+                <div key={ind.name} className="rounded-xl border border-border bg-canvas p-4">
+                  <h4 className="text-sm font-bold text-primary">{ind.name}</h4>
+                  <p className="mt-1 text-xs text-text-secondary leading-relaxed">{ind.keywords}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -281,7 +321,7 @@ export default function FeaturesPage() {
           <div className="flex items-center gap-2">
             <ShieldCheck size={15} className="text-accent" />
             <span>
-              PRIMESTOCK BMS UG • Built &amp; managed by Novic Technologies • Uganda Data Protection Act, 2019
+              PRIMESTOCK BMS UG • Built &amp; managed by Novic Technologies LTD • Uganda Data Protection Act, 2019
             </span>
           </div>
           <div className="flex items-center gap-4">

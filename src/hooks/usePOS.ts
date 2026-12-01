@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { liveQuery } from 'dexie';
-import { Customer, Product, Sale, SplitPaymentPart } from '../types';
+import { Customer, Product, Sale, SplitPaymentPart, StockDeltaOperation } from '../types';
 import { useAuthStore } from '../store/authStore';
 import { localDb } from '../services/db';
 import { db } from '../firebase';
@@ -9,8 +9,11 @@ import { handleFirestoreError, OperationType } from '../utils/errorHandlers';
 import { stripUndefined } from '../utils/firestoreUtils';
 import { computeTrialState } from '../utils/trialUtils';
 import { getTrialDaysCount } from '../utils/planLimits';
-import { applyBranchStockDelta, getEffectiveStock } from '../utils/branchStock';
-import { deductFefoBatches, restoreFefoBatches } from '../utils/inventoryMath';
+import { getEffectiveStock } from '../utils/branchStock';
+import {
+  applyProductStockDeltaTransaction,
+  computeUpdatedProductFromDelta,
+} from '../utils/atomicStockSync';
 import { fiscalizeEfrisReceipt } from '../services/aiService';
 import { logWorkspaceAudit } from './useAuditLog';
 import { normalizeIsoDate, normalizeUgPhone } from '../utils/smartImportParser';
@@ -22,6 +25,7 @@ export interface CartItem extends Product {
   quantity: number;
   appliedPrice: number;
   priceTier: 'retail' | 'wholesale' | 'vip';
+  customPrice?: boolean;
 }
 
 export interface HeldCart {
@@ -219,6 +223,17 @@ export function usePOS() {
     );
   };
 
+  const updateItemPrice = (productId: string, newPrice: number) => {
+    const cleanPrice = Math.max(0, Math.round(Number(newPrice) || 0));
+    setCart((prev) =>
+      prev.map((item) =>
+        item.id === productId
+          ? { ...item, appliedPrice: cleanPrice, customPrice: true }
+          : item
+      )
+    );
+  };
+
   const subtotal = useMemo(
     () => cart.reduce((acc, item) => acc + item.appliedPrice * item.quantity, 0),
     [cart]
@@ -297,7 +312,7 @@ export function usePOS() {
   const persistSaleAndSideEffects = async (
     sale: Sale,
     action: 'create' | 'update',
-    updatedProducts: Product[],
+    stockOps: StockDeltaOperation[],
     updatedCustomer: Customer | null
   ) => {
     if (!tenant) return;
@@ -307,8 +322,19 @@ export function usePOS() {
       [localDb.sales, localDb.products, localDb.customers],
       async () => {
         await localDb.sales.put(sale);
-        if (updatedProducts.length > 0) {
-          await localDb.products.bulkPut(updatedProducts);
+        if (stockOps.length > 0) {
+          const mergedLocal = new Map<string, Product>();
+          for (const op of stockOps) {
+            const base =
+              mergedLocal.get(op.id) || (await localDb.products.get(op.id)) || op.fallbackSnapshot;
+            if (base) {
+              mergedLocal.set(op.id, computeUpdatedProductFromDelta(base, op));
+            }
+          }
+          const toPut = Array.from(mergedLocal.values());
+          if (toPut.length > 0) {
+            await localDb.products.bulkPut(toPut);
+          }
         }
         if (updatedCustomer) {
           await localDb.customers.put(updatedCustomer);
@@ -339,15 +365,16 @@ export function usePOS() {
         )
       );
 
-      for (const prod of updatedProducts) {
+      for (const op of stockOps) {
         writePromises.push(
-          setDoc(doc(db, `tenants/${tenant.id}/products`, prod.id), stripUndefined(prod)).catch(
-            async (error) => {
+          applyProductStockDeltaTransaction(tenant.id, op)
+            .then(() => undefined)
+            .catch(async (error) => {
               await localDb.syncQueue.add({
                 tenantId: tenant.id,
                 table: 'products',
-                action: 'update',
-                data: prod,
+                action: 'stock_delta',
+                data: stripUndefined(op),
                 status: 'pending',
                 createdAt: Date.now(),
               });
@@ -355,13 +382,12 @@ export function usePOS() {
                 handleFirestoreError(
                   error,
                   OperationType.UPDATE,
-                  `tenants/${tenant.id}/products/${prod.id}`
+                  `tenants/${tenant.id}/products/${op.id}`
                 );
               } catch (err) {
                 console.error(err);
               }
-            }
-          )
+            })
         );
       }
 
@@ -394,6 +420,7 @@ export function usePOS() {
 
       await Promise.all(writePromises);
     } else {
+      const now = Date.now();
       const queueItems = [
         {
           tenantId: tenant.id,
@@ -401,15 +428,15 @@ export function usePOS() {
           action,
           data: sale,
           status: 'pending' as const,
-          createdAt: Date.now(),
+          createdAt: now,
         },
-        ...updatedProducts.map((prod) => ({
+        ...stockOps.map((op) => ({
           tenantId: tenant.id,
           table: 'products' as const,
-          action: 'update' as const,
-          data: prod,
+          action: 'stock_delta' as const,
+          data: stripUndefined(op),
           status: 'pending' as const,
-          createdAt: Date.now(),
+          createdAt: now,
         })),
         ...(updatedCustomer
           ? [
@@ -419,7 +446,7 @@ export function usePOS() {
                 action: 'update' as const,
                 data: updatedCustomer,
                 status: 'pending' as const,
-                createdAt: Date.now(),
+                createdAt: now,
               },
             ]
           : []),
@@ -581,28 +608,18 @@ export function usePOS() {
     }
 
     try {
-      const updatedProducts: Product[] = [];
+      const stockOps: StockDeltaOperation[] = [];
       for (const item of cart) {
         const product = await localDb.products.get(item.id);
         if (product) {
-          const stockUpdate = applyBranchStockDelta(product, effectiveBranchId, -item.quantity, branchIds);
-          const fefo =
-            Array.isArray(product.batches) && product.batches.length > 0
-              ? deductFefoBatches(product.batches, item.quantity, effectiveBranchId)
-              : null;
-          const updatedProduct = stripUndefined({
-            ...product,
-            currentStock: stockUpdate.currentStock,
-            branchStock: stockUpdate.branchStock,
-            ...(fefo
-              ? {
-                  batches: fefo.updatedBatches,
-                  expiryDate: fefo.nextExpiryDate || product.expiryDate,
-                  batchNumber: fefo.nextBatchNumber || product.batchNumber,
-                }
-              : {}),
+          stockOps.push({
+            id: product.id,
+            branchId: effectiveBranchId,
+            branchIds,
+            qtyDelta: -item.quantity,
+            useFefo: true,
+            fallbackSnapshot: product,
           });
-          updatedProducts.push(updatedProduct);
         }
       }
 
@@ -618,7 +635,7 @@ export function usePOS() {
         });
       }
 
-      await persistSaleAndSideEffects(sale, 'create', updatedProducts, updatedCustomer);
+      await persistSaleAndSideEffects(sale, 'create', stockOps, updatedCustomer);
 
       void logWorkspaceAudit({
         tenantId: tenant.id,
@@ -667,28 +684,18 @@ export function usePOS() {
     const allBranches = await localDb.branches.where('tenantId').equals(tenant.id).toArray();
     const branchIds = allBranches.map((b) => b.id);
 
-    const updatedProducts: Product[] = [];
+    const stockOps: StockDeltaOperation[] = [];
     for (const item of sale.items) {
       const product = await localDb.products.get(item.productId);
       if (product) {
-        const restored = applyBranchStockDelta(product, sale.branchId, item.quantity, branchIds);
-        const restoredBatches = Array.isArray(product.batches)
-          ? restoreFefoBatches(product.batches, item.quantity, sale.branchId)
-          : null;
-        updatedProducts.push(
-          stripUndefined({
-            ...product,
-            currentStock: restored.currentStock,
-            branchStock: restored.branchStock,
-            ...(restoredBatches
-              ? {
-                  batches: restoredBatches.updatedBatches,
-                  expiryDate: restoredBatches.nextExpiryDate || product.expiryDate,
-                  batchNumber: restoredBatches.nextBatchNumber || product.batchNumber,
-                }
-              : {}),
-          })
-        );
+        stockOps.push({
+          id: product.id,
+          branchId: sale.branchId,
+          branchIds,
+          qtyDelta: item.quantity,
+          useFefo: true,
+          fallbackSnapshot: product,
+        });
       }
     }
 
@@ -748,7 +755,7 @@ export function usePOS() {
       }
     }
 
-    await persistSaleAndSideEffects(refundedSale, 'update', updatedProducts, updatedCustomer);
+    await persistSaleAndSideEffects(refundedSale, 'update', stockOps, updatedCustomer);
 
     void logWorkspaceAudit({
       tenantId: tenant.id,
@@ -919,7 +926,7 @@ export function usePOS() {
 
     const salesToCreate: Sale[] = [];
     const newCustomersToCreate: Customer[] = [];
-    const productUpdates = new Map<string, Product>();
+    const aggregatedDeltas = new Map<string, number>();
 
     const groupedByRef = new Map<
       string,
@@ -1080,16 +1087,11 @@ export function usePOS() {
       if (options?.deductStock && grp.status !== 'refunded') {
         for (const item of grp.items) {
           if (item.productId === 'imported-item') continue;
-          const baseProd = productUpdates.get(item.productId) || allProducts.find((p) => p.id === item.productId);
-          if (baseProd) {
-            const stockUpdate = applyBranchStockDelta(baseProd, effectiveBranchId, -item.quantity, branchIds);
-            productUpdates.set(
-              baseProd.id,
-              stripUndefined({
-                ...baseProd,
-                currentStock: stockUpdate.currentStock,
-                branchStock: stockUpdate.branchStock,
-              })
+          const matchedProd = allProducts.find((p) => p.id === item.productId);
+          if (matchedProd) {
+            aggregatedDeltas.set(
+              matchedProd.id,
+              (aggregatedDeltas.get(matchedProd.id) || 0) - item.quantity
             );
           }
         }
@@ -1101,7 +1103,24 @@ export function usePOS() {
       return 0;
     }
 
-    const updatedProductsList = Array.from(productUpdates.values());
+    const bulkStockOps: StockDeltaOperation[] = Array.from(aggregatedDeltas.entries()).map(
+      ([prodId, qtyDelta]) => ({
+        id: prodId,
+        branchId: effectiveBranchId,
+        branchIds,
+        qtyDelta,
+        useFefo: true,
+        fallbackSnapshot: allProducts.find((p) => p.id === prodId),
+      })
+    );
+
+    const updatedProductsList: Product[] = bulkStockOps
+      .map((op) => {
+        const base = allProducts.find((p) => p.id === op.id);
+        return base ? computeUpdatedProductFromDelta(base, op) : null;
+      })
+      .filter((p): p is Product => Boolean(p));
+
     await localDb.transaction('rw', [localDb.sales, localDb.products, localDb.customers], async () => {
       await localDb.sales.bulkPut(salesToCreate);
       if (updatedProductsList.length > 0) {
@@ -1146,21 +1165,22 @@ export function usePOS() {
           })
         );
       }
-      for (const prod of updatedProductsList) {
+      for (const op of bulkStockOps) {
         try {
-          await setDoc(doc(db, `tenants/${tenant.id}/products`, prod.id), prod);
+          await applyProductStockDeltaTransaction(tenant.id, op);
         } catch {
           await localDb.syncQueue.add({
             tenantId: tenant.id,
             table: 'products',
-            action: 'update',
-            data: prod,
+            action: 'stock_delta',
+            data: stripUndefined(op),
             status: 'pending',
             createdAt: Date.now(),
           });
         }
       }
     } else {
+      const now = Date.now();
       await localDb.syncQueue.bulkAdd([
         ...newCustomersToCreate.map((cust) => ({
           tenantId: tenant.id,
@@ -1168,7 +1188,7 @@ export function usePOS() {
           action: 'create' as const,
           data: cust,
           status: 'pending' as const,
-          createdAt: Date.now(),
+          createdAt: now,
         })),
         ...salesToCreate.map((sale) => ({
           tenantId: tenant.id,
@@ -1176,7 +1196,15 @@ export function usePOS() {
           action: 'create' as const,
           data: sale,
           status: 'pending' as const,
-          createdAt: Date.now(),
+          createdAt: now,
+        })),
+        ...bulkStockOps.map((op) => ({
+          tenantId: tenant.id,
+          table: 'products' as const,
+          action: 'stock_delta' as const,
+          data: stripUndefined(op),
+          status: 'pending' as const,
+          createdAt: now,
         })),
       ]);
     }
@@ -1292,19 +1320,21 @@ export function usePOS() {
         createdAt: refundDateIso,
       });
 
-      const restoredProducts: Product[] = [];
-      if (options?.restoreStock && matchedProd) {
-        const restored = applyBranchStockDelta(matchedProd, effectiveBranchId, qty, branchIds);
-        restoredProducts.push(
-          stripUndefined({
-            ...matchedProd,
-            currentStock: restored.currentStock,
-            branchStock: restored.branchStock,
-          })
-        );
-      }
+      const restoreStockOps: StockDeltaOperation[] =
+        options?.restoreStock && matchedProd
+          ? [
+              {
+                id: matchedProd.id,
+                branchId: effectiveBranchId,
+                branchIds,
+                qtyDelta: qty,
+                useFefo: true,
+                fallbackSnapshot: matchedProd,
+              },
+            ]
+          : [];
 
-      await persistSaleAndSideEffects(refundRecord, 'create', restoredProducts, null);
+      await persistSaleAndSideEffects(refundRecord, 'create', restoreStockOps, null);
       processed++;
     }
 
@@ -1332,6 +1362,7 @@ export function usePOS() {
     addToCart,
     removeFromCart,
     updateQuantity,
+    updateItemPrice,
     parkCurrentCart,
     resumeHeldCart,
     discardHeldCart,

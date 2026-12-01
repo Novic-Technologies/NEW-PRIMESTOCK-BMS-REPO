@@ -4227,6 +4227,18 @@ async function startServer() {
     }
   });
 
+  app.get('/sitemap.xml', (_req: Request, res: Response) => {
+    const publicSitemap = path.resolve(__dirname, 'public', 'sitemap.xml');
+    const rootSitemap = path.resolve(__dirname, 'sitemap.xml');
+    const target = fs.existsSync(rootSitemap) ? rootSitemap : publicSitemap;
+    res.type('application/xml').sendFile(target);
+  });
+
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    const publicRobots = path.resolve(__dirname, 'public', 'robots.txt');
+    res.type('text/plain').sendFile(publicRobots);
+  });
+
   const httpServer = http.createServer(app);
 
   if (process.env.NODE_ENV !== 'production') {

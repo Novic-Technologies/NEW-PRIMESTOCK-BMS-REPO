@@ -176,6 +176,8 @@ export default function Settings() {
     thermalPrintMode: 'browser',
     cashDrawerKickEnabled: false,
     staffPinsEnabled: false,
+    blindShiftClose: false,
+    requireSupervisorPinForOverrides: false,
     receiptFooter: '',
     taxEnabled: false,
     taxRate: 18,
@@ -228,6 +230,9 @@ export default function Settings() {
       thermalPrintMode: tenant.preferences?.thermalPrintMode || 'browser',
       cashDrawerKickEnabled: tenant.preferences?.cashDrawerKickEnabled ?? false,
       staffPinsEnabled: tenant.preferences?.staffPinsEnabled ?? false,
+      blindShiftClose: tenant.preferences?.blindShiftClose ?? false,
+      requireSupervisorPinForOverrides:
+        tenant.preferences?.requireSupervisorPinForOverrides ?? false,
       receiptFooter: tenant.preferences?.receiptFooter || '',
       taxEnabled: tenant.preferences?.taxEnabled ?? false,
       taxRate: tenant.preferences?.taxRate ?? 18,
@@ -331,6 +336,9 @@ export default function Settings() {
       thermalPrinterName: prefs.thermalPrinterName?.trim() || undefined,
       thermalPrintMode: prefs.thermalPrintMode || 'browser',
       cashDrawerKickEnabled: Boolean(prefs.cashDrawerKickEnabled),
+      staffPinsEnabled: Boolean(prefs.staffPinsEnabled),
+      blindShiftClose: Boolean(prefs.blindShiftClose),
+      requireSupervisorPinForOverrides: Boolean(prefs.requireSupervisorPinForOverrides),
       receiptFooter: prefs.receiptFooter?.trim() || undefined,
       efrisEnabled: Boolean(prefs.efrisEnabled),
       efrisDeviceNo: prefs.efrisDeviceNo?.trim() || undefined,
@@ -1514,9 +1522,31 @@ export default function Settings() {
 
         <SettingSection
           icon={Shield}
-          title="Counter &amp; Staff PIN Controls"
-          description="Control fast 4-digit PIN cashier switching for shared retail POS terminals."
+          title="Counter Security, Blind Close &amp; Staff PINs"
+          description="Control blind shift counts, manager PIN approvals for discounts/voids, and fast 4-digit cashier switching."
         >
+          <SettingItem
+            label="Blind Shift Close (Cashier Count)"
+            description="Hide opening float, expected drawer cash, and live variance while non-manager cashiers count and close their shift."
+          >
+            <ToggleSwitch
+              checked={!!prefs.blindShiftClose}
+              onChange={(next) => setPrefs({ ...prefs, blindShiftClose: next })}
+              label="Toggle Blind Shift Close"
+            />
+          </SettingItem>
+          <SettingItem
+            label="Supervisor PIN for Discounts, Price Edits &amp; Voids"
+            description="Require a 4-digit Admin or Manager PIN before applying POS discounts, editing line-item prices, voiding cart items, or issuing refunds."
+          >
+            <ToggleSwitch
+              checked={!!prefs.requireSupervisorPinForOverrides}
+              onChange={(next) =>
+                setPrefs({ ...prefs, requireSupervisorPinForOverrides: next })
+              }
+              label="Toggle Supervisor PIN for Overrides"
+            />
+          </SettingItem>
           <SettingItem
             label="Staff POS Quick-Switch PINs"
             description="Let cashiers sharing a terminal switch operators via a 4-digit PIN inside POS without logging out. Set each member's PIN in Team & Branches."
@@ -1527,10 +1557,10 @@ export default function Settings() {
               label="Toggle Staff POS Quick-Switch PINs"
             />
           </SettingItem>
-          {prefs.staffPinsEnabled && (
+          {(prefs.staffPinsEnabled || prefs.requireSupervisorPinForOverrides) && (
             <div className="p-3.5 rounded-xl bg-accent/5 border border-accent/20 text-xs text-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span>
-                Quick-Switch PIN modal is enabled on the POS screen. Assign 4-digit PINs per team member so receipts &amp; audits record the active cashier.
+                Assign 4-digit PINs per team member in Team &amp; Branches so Managers/Admins can approve overrides and cashiers can swap cleanly.
               </span>
               <Link
                 to="/team"

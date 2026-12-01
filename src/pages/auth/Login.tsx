@@ -267,7 +267,7 @@ export default function Login() {
         </div>
 
         <div className="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-4 text-xs text-slate-400">
-          <span>Built &amp; managed by Novic Technologies</span>
+          <span>Built &amp; managed by Novic Technologies LTD</span>
           <span>Uganda Data Protection Act, 2019</span>
         </div>
 
@@ -693,7 +693,7 @@ export default function Login() {
                   <p>
                     <strong className="text-primary">1. Scope of Service:</strong> PrimeStock BMS
                     (hosted at <strong className="text-primary">primestockug.com</strong> and
-                    operated by Novic Technologies) provides multi-tenant inventory, point-of-sale,
+                    operated by Novic Technologies LTD) provides multi-tenant inventory, point-of-sale,
                     accounting, payroll, and URA EFRIS readiness software for merchants in Uganda
                     and East Africa.
                   </p>

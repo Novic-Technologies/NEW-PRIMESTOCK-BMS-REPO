@@ -1,132 +1,386 @@
 %PDF-1.4
 1 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 2 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
 endobj
 3 0 obj
-<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R] /Count 7 >>
 endobj
 4 0 obj
-<< /Length 1862 >>
+<< /Length 4106 >>
 stream
-/F2 20 Tf
-1 0 0 1 54 745 Tm
-(PRIMESTOCK BMS UG) Tj
-/F1 11 Tf
-1 0 0 1 54 722 Tm
-(Enterprise Multi-Tenant Business Management & URA Compliance System) Tj
-/F1 10 Tf
-1 0 0 1 54 705 Tm
-(Complete System Manual, Feature Reference & Role Guide | https://primestockug.com) Tj
-/F2 14 Tf
-1 0 0 1 54 665 Tm
-(1. What PrimeStock BMS Does) Tj
-/F1 10 Tf
-1 0 0 1 54 645 Tm
-(PrimeStock BMS is an offline-first, multi-branch business management suite built for Ugandan merchants,) Tj
-/F1 10 Tf
-1 0 0 1 54 630 Tm
-(pharmacies, supermarkets, hardware stores, and wholesalers. All POS sales, stock movements, and shifts) Tj
-/F1 10 Tf
-1 0 0 1 54 615 Tm
-(persist locally in IndexedDB during internet outages and sync automatically once connectivity returns.) Tj
-/F2 14 Tf
-1 0 0 1 54 580 Tm
-(2. Core Business Modules) Tj
-/F1 10 Tf
-1 0 0 1 54 560 Tm
-(- Point of Sale \(POS\): Mobile-ready cart, barcode/camera scan, split tenders \(Cash, MTN MoMo, Airtel,) Tj
-/F1 10 Tf
-1 0 0 1 54 545 Tm
-(  Card, Credit\), loyalty points redemption, FEFO batch lot selection, held carts, & thermal printing.) Tj
-/F1 10 Tf
-1 0 0 1 54 530 Tm
-(- Inventory & Multi-Branch Control: Per-batch lot/expiry tracking, two-step in-transit stock transfers,) Tj
-/F1 10 Tf
-1 0 0 1 54 515 Tm
-(  variance audits, reorder alerts, and multi-currency Purchase Orders \(UGX / USD / KES\).) Tj
-/F1 10 Tf
-1 0 0 1 54 500 Tm
-(- Customers, Suppliers & Credit Ledgers: Partial repayments, credit limits, and statement tracking.) Tj
-/F1 10 Tf
-1 0 0 1 54 485 Tm
-(- Finance & Uganda Statutory Payroll: Expenses, PAYE tax brackets, 5% employee / 10% employer NSSF,) Tj
-/F1 10 Tf
-1 0 0 1 54 470 Tm
-(- URA VAT & EFRIS Readiness: 18% inclusive/exclusive VAT calculations, TIN validation, & FDN receipts.) Tj
-/F1 10 Tf
-1 0 0 1 54 455 Tm
-(- Smart Document Import & AI Copilot: Multi-table PDF/Excel import with conflict reconciliation.) Tj
+0.04 0.12 0.23 rg 0.00 591.89 595.28 250.00 re f
+0.06 0.46 0.43 rg 0.00 587.89 595.28 4.00 re f
+BT /F2 9.5 Tf 0.37 0.92 0.83 rg 1 0 0 1 48.00 783.89 Tm (NOVIC TECHNOLOGIES LTD  |  UGANDA ENTERPRISE SOFTWARE) Tj ET
+BT /F2 28 Tf 1 1 1 rg 1 0 0 1 48.00 739.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 16 Tf 0.86 0.91 0.96 rg 1 0 0 1 48.00 707.89 Tm (Complete Business Management System Guide) Tj ET
+BT /F1 10.5 Tf 0.74 0.81 0.90 rg 1 0 0 1 48.00 681.89 Tm (Capabilities, Solutions Solved, Subscription Tiers, Workspace Roles & Hardware Setup) Tj ET
+BT /F2 9.5 Tf 0.95 0.97 1 rg 1 0 0 1 48.00 631.89 Tm (Official Website: https://primestockug.com    |    Support: support@primestockug.com) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 546.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 546.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 554.89 Tm (01  What is PRIMESTOCK BMS UG?) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 524.89 Tm (PRIMESTOCK BMS UG is a modern, offline-first Point of Sale \(POS\), Multi-Branch Inventory,) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 510.39 Tm (Accounting, Payroll, and URA Tax Compliance software platform built specifically for businesses in) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 495.89 Tm (Uganda and East Africa by Novic Technologies LTD.) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 475.39 Tm (Whether you operate a single retail shop, a busy supermarket, a pharmacy tracking drug expiry) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 460.89 Tm (dates, a hardware store managing wholesale credits, or a multi-branch distribution company,) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 446.39 Tm (PrimeStock unifies daily counter sales, stock control, supplier purchasing, staff payroll, and) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 431.89 Tm (profitability analytics inside one fast cloud workspace.) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 401.39 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 401.39 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 409.39 Tm (02  Built for Ugandan Businesses & Everyday Commerce) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 379.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 379.39 Tm (Retail Shops, Mini-Marts & Supermarkets: Fast barcode scanning, split payments, daily) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 365.39 Tm (cash shift reconciliation, and thermal receipt printing.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 348.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 348.39 Tm (Pharmacies, Clinics & Agro-Vet Stores: Strict FEFO \(First-Expired-First-Out\) batch) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 334.39 Tm (tracking, expiry warnings, and supplier batch receiving.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 317.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 317.39 Tm (Hardware, Electronics & Auto Spares: SKU variants, retail vs wholesale vs VIP pricing) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 303.39 Tm (tiers, serial/SKU lookup, and credit limits.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 286.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 286.39 Tm (Wholesale Distributors & Multi-Branch Traders: Centralized multi-branch stock) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 272.39 Tm (visibility, two-step in-transit transfers, and branch-by-branch profit tracking.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 255.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 255.39 Tm (Mobile & Desktop Ready \(PWA\): Runs natively inside Chrome, Edge, or Safari on laptops,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 241.39 Tm (tablets, POS terminals, and Android/iOS phones, and installs directly to your home) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 227.39 Tm (screen.) Tj ET
+BT /F1 8.5 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 24.00 Tm (https://primestockug.com   |   Built & Maintained by Novic Technologies LTD \(Republic of Uganda\)) Tj ET
 endstream
 endobj
 5 0 obj
-<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 4 0 R >>
 endobj
 6 0 obj
-<< /Length 1509 >>
+<< /Length 4671 >>
 stream
-/F2 14 Tf
-1 0 0 1 54 745 Tm
-(3. Who Uses PrimeStock BMS & Role Permissions) Tj
-/F1 10 Tf
-1 0 0 1 54 722 Tm
-(- Master Platform Owner: Governs all merchant workspaces, approves plan upgrades, manages) Tj
-/F1 10 Tf
-1 0 0 1 54 707 Tm
-(  payment channels, monitors quotas, runs automated expiry sweeps, and audits/modifies all user logins.) Tj
-/F1 10 Tf
-1 0 0 1 54 687 Tm
-(- Business Administrator: Full control over their workspace, team invites, staff PINs, branding, & billing.) Tj
-/F1 10 Tf
-1 0 0 1 54 667 Tm
-(- Branch Manager: Oversees daily POS, sales refunds, inventory, purchase orders, shifts, & reports.) Tj
-/F1 10 Tf
-1 0 0 1 54 647 Tm
-(- Cashier: Operates fast mobile/desktop POS checkout, sales counter, finance counter, & cash shifts.) Tj
-/F1 10 Tf
-1 0 0 1 54 627 Tm
-(- Finance / Accountant: Manages expenses, supplier/customer settlements, PAYE/NSSF payroll, & reports.) Tj
-/F1 10 Tf
-1 0 0 1 54 607 Tm
-(- Inventory / Storekeeper: Manages SKUs, stocktake adjustments, branch transfers, & goods receiving.) Tj
-/F2 14 Tf
-1 0 0 1 54 570 Tm
-(4. Security, Backups & Support) Tj
-/F1 10 Tf
-1 0 0 1 54 550 Tm
-(Protected by strict tenant isolation rules, verified identity checks, Light/Dark theme support,) Tj
-/F1 10 Tf
-1 0 0 1 54 535 Tm
-(and full workspace JSON/CSV exports in Settings.) Tj
-/F1 10 Tf
-1 0 0 1 54 512 Tm
-(Official Portal: https://primestockug.com | Email Support: support@primestockug.com) Tj
-/F2 10 Tf
-1 0 0 1 54 492 Tm
-(Built and maintained by Novic Technologies \(Republic of Uganda\).) Tj
+0.04 0.12 0.23 rg 0.00 805.89 595.28 36.00 re f
+BT /F2 10 Tf 1 1 1 rg 1 0 0 1 48.00 819.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 8.5 Tf 0.78 0.85 0.92 rg 1 0 0 1 183.00 819.89 Tm (Complete System Guide & Feature Manual  |  Novic Technologies LTD) Tj ET
+BT /F2 8.5 Tf 0.60 0.88 0.84 rg 1 0 0 1 493.28 819.89 Tm (Page 2 of 7) Tj ET
+0.84 0.88 0.92 rg 48.00 34.00 499.28 0.60 re f
+BT /F1 8 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 20.00 Tm (https://primestockug.com   |   support@primestockug.com   |   Developed by Novic Technologies LTD \(Uganda\)) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 767.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 767.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 775.89 Tm (03  Real Business Problems PRIMESTOCK Solves) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 745.89 Tm (Shop owners and growing enterprises lose money every month to internet downtime, invisible stock) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 731.39 Tm (shrinkage, untracked credit customers, expired inventory, and manual spreadsheet errors. PrimeStock) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 716.89 Tm (eliminates these leaks from day one.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 696.39 Tm (1. Internet Interruptions at Checkout) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 681.39 Tm (Problem: Slow networks or sudden internet cuts freeze cloud-only POS systems and leave customers) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 666.89 Tm (waiting in line. Solution: PrimeStock stores your working catalog locally via IndexedDB offline) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 652.39 Tm (persistence so cashiers continue ringing up sales, scanning barcodes, and printing receipts without) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 637.89 Tm (interruption. Every sale syncs automatically when connectivity returns.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 617.39 Tm (2. Stock Theft, Missing Cash & Uncounted Adjustments) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 602.39 Tm (Problem: Without accountability, cash variances and unrecorded stock removals erode profits) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 587.89 Tm (quietly. Solution: Cashiers open and close verifiable cash shifts comparing expected Cash, MTN) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 573.39 Tm (MoMo, Airtel Money, Card, and Credit totals against counted cash. Every stock adjustment requires a) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 558.89 Tm (logged reason \(Stock-Take, Damaged, Expired, Return, or Correction\) inside an immutable audit) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 544.39 Tm (trail.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 523.89 Tm (3. Expired Products & Dead Capital) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 508.89 Tm (Problem: Older stock sits unnoticed behind fresh deliveries until expiry forces costly write-offs.) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 494.39 Tm (Solution: Per-batch expiry tracking enforces FEFO \(First-Expired-First-Out\) ordering and flags) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 479.89 Tm (soon-to-expire items early so managers can discount or rotate stock before loss.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 459.39 Tm (4. Forgotten Customer Debts & Supplier Payables) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 444.39 Tm (Problem: Paper credit books lose records, miss partial installments, and overextend risky buyers.) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 429.89 Tm (Solution: Built-in Customer Credit Ledgers track credit limits, outstanding balances, partial) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 415.39 Tm (repayments, and purchase history. Supplier ledgers similarly track unpaid Purchase Orders and) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 400.89 Tm (partial settlements.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 380.39 Tm (5. Slow Multi-Branch Coordination & Tax Calculation Errors) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 365.39 Tm (Problem: Calling branches on WhatsApp to ask for stock balances or computing URA VAT, PAYE, and) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 350.89 Tm (NSSF manually wastes hours. Solution: Live per-branch stock counters, two-step transfer dispatch &) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 336.39 Tm (receipt verification, 18% VAT calculations, and automated Uganda PAYE/NSSF payroll keep every) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 321.89 Tm (figure accurate in seconds.) Tj ET
 endstream
 endobj
 7 0 obj
-<< /Type /Page /Parent 3 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 6 0 R >>
 endobj
 8 0 obj
+<< /Length 4872 >>
+stream
+0.04 0.12 0.23 rg 0.00 805.89 595.28 36.00 re f
+BT /F2 10 Tf 1 1 1 rg 1 0 0 1 48.00 819.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 8.5 Tf 0.78 0.85 0.92 rg 1 0 0 1 183.00 819.89 Tm (Complete System Guide & Feature Manual  |  Novic Technologies LTD) Tj ET
+BT /F2 8.5 Tf 0.60 0.88 0.84 rg 1 0 0 1 493.28 819.89 Tm (Page 3 of 7) Tj ET
+0.84 0.88 0.92 rg 48.00 34.00 499.28 0.60 re f
+BT /F1 8 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 20.00 Tm (https://primestockug.com   |   support@primestockug.com   |   Developed by Novic Technologies LTD \(Uganda\)) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 767.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 767.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 775.89 Tm (04  Core Operational Modules \(Sales, Inventory & Purchasing\)) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 745.89 Tm (Point of Sale \(POS\) & Fast Counter Checkout) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 730.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 730.89 Tm (Barcode & Camera Scanning: Works with USB/Bluetooth handheld laser scanners as well as) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 716.89 Tm (built-in phone or laptop cameras.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 699.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 699.89 Tm (Flexible Payment Tenders: Accept Cash, MTN MoMo, Airtel Money, Card, Store Credit, or) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 685.89 Tm (split combinations on a single receipt.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 668.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 668.89 Tm (Held Carts & Customer Pricing Tiers: Park an unfinished customer cart while serving the) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 654.89 Tm (next buyer; switch between Retail, Wholesale, and VIP pricing automatically.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 637.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 637.89 Tm (Loyalty & Receipts: Award and redeem loyalty points, print 58mm/80mm thermal receipts,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 623.89 Tm (or send digital WhatsApp receipts.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 606.89 Tm (Inventory, Categories & FEFO Batch Management) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 591.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 591.89 Tm (Real-Time Stock Levels: Track quantity per branch, buying price, selling price,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 577.89 Tm (low-stock alerts, and inventory valuation.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 560.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 560.89 Tm (Batch & Expiry Lots: Attach batch numbers and expiry dates per delivery so FEFO batches) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 546.89 Tm (are consumed first at checkout.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 529.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 529.89 Tm (Stocktake & Variance Logs: Perform fast physical counts and record audited deltas with) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 515.89 Tm (user identity and timestamp.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 498.89 Tm (Multi-Branch Transfers & Warehouse Receiving) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 483.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 483.89 Tm (Two-Step In-Transit Transfers: Dispatch stock from Headquarters or Branch A and require) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 469.89 Tm (physical confirmation by Branch B upon arrival so goods never disappear mid-transit.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 452.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 452.89 Tm (Multi-Currency Purchase Orders: Create supplier POs in UGX, USD, or KES with exchange) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 438.89 Tm (rate conversion to UGX and Goods Received Notes \(GRN\) supporting partial deliveries.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 421.89 Tm (Customers, Suppliers & Shift Auditing) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 406.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 406.89 Tm (360 Customer Directory: Individual, Business, Wholesale, and VIP profiles with credit) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 392.89 Tm (limits, balance statements, and repayment receipts.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 375.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 375.89 Tm (Cash Shifts & Full Audit Trail: Monitor cashier shift variances and review chronological) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 361.89 Tm (logs for sales, refunds, team edits, and stock updates.) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 4216 >>
+stream
+0.04 0.12 0.23 rg 0.00 805.89 595.28 36.00 re f
+BT /F2 10 Tf 1 1 1 rg 1 0 0 1 48.00 819.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 8.5 Tf 0.78 0.85 0.92 rg 1 0 0 1 183.00 819.89 Tm (Complete System Guide & Feature Manual  |  Novic Technologies LTD) Tj ET
+BT /F2 8.5 Tf 0.60 0.88 0.84 rg 1 0 0 1 493.28 819.89 Tm (Page 4 of 7) Tj ET
+0.84 0.88 0.92 rg 48.00 34.00 499.28 0.60 re f
+BT /F1 8 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 20.00 Tm (https://primestockug.com   |   support@primestockug.com   |   Developed by Novic Technologies LTD \(Uganda\)) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 767.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 767.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 775.89 Tm (05  Finance, Ugandan Statutory Compliance, Smart Import & AI) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 745.89 Tm (Expenses, Profit & Loss & Executive Reports) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 730.89 Tm (Track rent, utilities, transport, salaries, and miscellaneous operating expenses alongside Cost of) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 716.39 Tm (Goods Sold \(COGS\) to see real Net Profit, Gross Margin %, payment-method breakdowns, and) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 701.89 Tm (top-performing SKUs across custom date ranges and CSV exports.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 681.39 Tm (URA VAT & EFRIS Compliance Readiness) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 666.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 666.39 Tm (Configurable VAT Engine: Enable or disable VAT per workspace with support for 18%) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 652.39 Tm (VAT-inclusive or VAT-exclusive shelf pricing.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 635.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 635.39 Tm (TIN & Invoice Readiness: Store your company URA TIN on receipts and track Fiscal) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 621.39 Tm (Document Numbers \(FDN\) & verification metadata for structured tax reporting.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 604.39 Tm (Automated Uganda Payroll \(PAYE, NSSF & LST\)) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 589.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 589.39 Tm (URA Statutory Brackets: Automatically computes monthly PAYE according to Ugandan) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 575.39 Tm (statutory income tax bands with zero manual formulas.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 558.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 558.39 Tm (NSSF 5% + 10% & LST: Deducts 5% employee NSSF, computes 10% employer NSSF contribution,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 544.39 Tm (includes Local Service Tax \(LST\), records net salary disbursement as an expense, and) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 530.39 Tm (generates staff payslips.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 513.39 Tm (Smart PDF & Excel Document Import) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 498.39 Tm (Switching from notebooks, Excel spreadsheets, or PDF supplier invoices takes minutes instead of) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 483.89 Tm (days. Upload CSV, Excel \(.xlsx\), or multi-table PDF price lists: PrimeStock extracts product names,) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 469.39 Tm (SKUs, categories, prices, and quantities automatically and flags duplicates or unit mismatches for) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 454.89 Tm (quick confirmation before saving.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 434.39 Tm (AI Business Copilot) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 419.39 Tm (Ask plain-English questions against your live sales, stock, expense, and batch data, such as: Which) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 404.89 Tm (products had the highest profit margin this week, What stock will run out in 7 days, or Summarize) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 390.39 Tm (today's cash flow and overdue customer credits.) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 4690 >>
+stream
+0.04 0.12 0.23 rg 0.00 805.89 595.28 36.00 re f
+BT /F2 10 Tf 1 1 1 rg 1 0 0 1 48.00 819.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 8.5 Tf 0.78 0.85 0.92 rg 1 0 0 1 183.00 819.89 Tm (Complete System Guide & Feature Manual  |  Novic Technologies LTD) Tj ET
+BT /F2 8.5 Tf 0.60 0.88 0.84 rg 1 0 0 1 493.28 819.89 Tm (Page 5 of 7) Tj ET
+0.84 0.88 0.92 rg 48.00 34.00 499.28 0.60 re f
+BT /F1 8 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 20.00 Tm (https://primestockug.com   |   support@primestockug.com   |   Developed by Novic Technologies LTD \(Uganda\)) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 767.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 767.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 775.89 Tm (06  Subscription Tiers, Quotas & Billing \(UGX\)) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 745.89 Tm (Every new business workspace starts with a full 14-Day Free Trial \(no credit card required\).) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 731.39 Tm (Businesses can upgrade, switch plans, or renew anytime using MTN Mobile Money, Airtel Money,) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 716.89 Tm (Flutterwave, or Pesapal inside Billing & Plans.) Tj ET
+0.98 0.99 1.00 rg 0.84 0.89 0.94 RG 0.8 w 48.00 624.39 499.28 68.00 re B
+0.04 0.12 0.23 rg 48.00 624.39 5.00 68.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 62.00 674.39 Tm (Micro) Tj ET
+BT /F2 11.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 422.28 674.39 Tm (UGX 35,000 / mo) Tj ET
+BT /F2 9.2 Tf 0.22 0.29 0.38 rg 1 0 0 1 62.00 656.39 Tm (2 Users | 150 Products | 1 Branch | 10 AI Queries/day) Tj ET
+BT /F1 8.8 Tf 0.33 0.40 0.49 rg 1 0 0 1 62.00 641.39 Tm (Core Offline POS, Inventory, Customer Debt Book, Shifts & Expense Tracking) Tj ET
+0.98 0.99 1.00 rg 0.84 0.89 0.94 RG 0.8 w 48.00 546.39 499.28 68.00 re B
+0.04 0.12 0.23 rg 48.00 546.39 5.00 68.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 62.00 596.39 Tm (Starter) Tj ET
+BT /F2 11.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 422.28 596.39 Tm (UGX 75,000 / mo) Tj ET
+BT /F2 9.2 Tf 0.22 0.29 0.38 rg 1 0 0 1 62.00 578.39 Tm (5 Users | 750 Products | 1 Branch | 30 AI Queries/day) Tj ET
+BT /F1 8.8 Tf 0.33 0.40 0.49 rg 1 0 0 1 62.00 563.39 Tm (Everything in Micro + Suppliers, Purchase Orders, WhatsApp Receipts & Margin/VAT Reports) Tj ET
+0.98 0.99 1.00 rg 0.84 0.89 0.94 RG 0.8 w 48.00 468.39 499.28 68.00 re B
+0.06 0.46 0.43 rg 48.00 468.39 5.00 68.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 62.00 518.39 Tm (Business \(Popular\)) Tj ET
+BT /F2 11.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 422.28 518.39 Tm (UGX 150,000 / mo) Tj ET
+BT /F2 9.2 Tf 0.22 0.29 0.38 rg 1 0 0 1 62.00 500.39 Tm (15 Users | 5,000 Products | 5 Branches | 100 AI Queries/day) Tj ET
+BT /F1 8.8 Tf 0.33 0.40 0.49 rg 1 0 0 1 62.00 485.39 Tm (Everything in Starter + Multi-Branch Stock Transfers, PAYE/NSSF Payroll & AI Restock) Tj ET
+BT /F1 8.8 Tf 0.33 0.40 0.49 rg 1 0 0 1 62.00 473.39 Tm (Optimizer) Tj ET
+0.98 0.99 1.00 rg 0.84 0.89 0.94 RG 0.8 w 48.00 390.39 499.28 68.00 re B
+0.04 0.12 0.23 rg 48.00 390.39 5.00 68.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 62.00 440.39 Tm (Enterprise) Tj ET
+BT /F2 11.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 422.28 440.39 Tm (UGX 320,000 / mo) Tj ET
+BT /F2 9.2 Tf 0.22 0.29 0.38 rg 1 0 0 1 62.00 422.39 Tm (Unlimited Users | Unlimited Products | Unlimited Branches & AI) Tj ET
+BT /F1 8.8 Tf 0.33 0.40 0.49 rg 1 0 0 1 62.00 407.39 Tm (Full multi-branch suite, dedicated onboarding, custom white-label workspace & priority) Tj ET
+BT /F1 8.8 Tf 0.33 0.40 0.49 rg 1 0 0 1 62.00 395.39 Tm (support) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 370.39 Tm (Flexible Billing Cycles & Automatic Lock Protection) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 355.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 355.39 Tm (Multi-Month Savings: Save 10% on Quarterly \(3-month\) renewals, 15% on Semi-Annual) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 341.39 Tm (\(6-month\) renewals, and 20% on Annual \(12-month\) renewals.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 324.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 324.39 Tm (Zero Data Loss Guarantee: If a subscription expires before renewal, business data is) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 310.39 Tm (never deleted; workspaces enter read/export mode until renewed.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 293.39 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 293.39 Tm (Custom Workspace Branding: Upload your company logo and brand colors in Settings so) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 279.39 Tm (receipts, payslips, and login headers reflect your business identity.) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 12 0 R >>
+endobj
+14 0 obj
+<< /Length 4436 >>
+stream
+0.04 0.12 0.23 rg 0.00 805.89 595.28 36.00 re f
+BT /F2 10 Tf 1 1 1 rg 1 0 0 1 48.00 819.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 8.5 Tf 0.78 0.85 0.92 rg 1 0 0 1 183.00 819.89 Tm (Complete System Guide & Feature Manual  |  Novic Technologies LTD) Tj ET
+BT /F2 8.5 Tf 0.60 0.88 0.84 rg 1 0 0 1 493.28 819.89 Tm (Page 6 of 7) Tj ET
+0.84 0.88 0.92 rg 48.00 34.00 499.28 0.60 re f
+BT /F1 8 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 20.00 Tm (https://primestockug.com   |   support@primestockug.com   |   Developed by Novic Technologies LTD \(Uganda\)) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 767.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 767.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 775.89 Tm (07  Workspace Roles, Access Control & Data Security) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 745.89 Tm (PrimeStock empowers business owners to delegate daily operations safely without exposing sensitive) Tj ET
+BT /F1 10 Tf 0.20 0.25 0.33 rg 1 0 0 1 48.00 731.39 Tm (profit margins, bank settlements, or team controls to unauthorized staff.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 710.89 Tm (Business Team Role Matrix) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 695.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 695.89 Tm (Business Owner / Workspace Manager: Complete control over the company workspace,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 681.89 Tm (branches, staff invitations, 4-digit POS PIN locks, logo/branding, tax settings,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 667.89 Tm (payroll, and subscription billing.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 650.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 650.89 Tm (Branch Manager: Oversees branch POS counter sales, approved sales refunds, branch stock) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 636.89 Tm (& expiry batches, purchase orders, cashier shifts, and operational reports.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 619.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 619.89 Tm (Cashier: Focused counter access for POS checkout, barcode scanning, held carts,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 605.89 Tm (receipts, shift opening/closing, and recording customer payments.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 588.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 588.89 Tm (Finance / Accountant: Manages expenses, customer and supplier credit settlements, Uganda) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 574.89 Tm (PAYE/NSSF payroll runs, and profit/VAT financial reports.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 557.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 557.89 Tm (Inventory / Storekeeper: Controls product catalog creation, FEFO batch lots, stocktake) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 543.89 Tm (adjustments, goods receiving, and inter-branch stock transfers.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 526.89 Tm (Granular Section Permissions & Security Architecture) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 511.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 511.89 Tm (Custom Per-User Checkboxes: Beyond default role presets, business owners can allow or) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 497.89 Tm (restrict individual pages \(POS, Sales, Inventory, Purchases, Finance, Payroll, Reports,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 483.89 Tm (Shifts, Team, Billing, Settings\) for any team member.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 466.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 466.89 Tm (Quick POS Staff PIN Switcher: Shared counter terminals allow cashiers to lock the screen) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 452.89 Tm (and switch operators in seconds using personal staff PINs.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 435.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 435.89 Tm (Strict Workspace Isolation: Every business resides in an isolated cloud partition) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 421.89 Tm (encrypted over HTTPS, aligned with the Uganda Data Protection and Privacy Act, 2019.) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 407.89 Tm (Full JSON/CSV exports are available anytime inside Settings.) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 14 0 R >>
+endobj
+16 0 obj
+<< /Length 4323 >>
+stream
+0.04 0.12 0.23 rg 0.00 805.89 595.28 36.00 re f
+BT /F2 10 Tf 1 1 1 rg 1 0 0 1 48.00 819.89 Tm (PRIMESTOCK BMS UG) Tj ET
+BT /F1 8.5 Tf 0.78 0.85 0.92 rg 1 0 0 1 183.00 819.89 Tm (Complete System Guide & Feature Manual  |  Novic Technologies LTD) Tj ET
+BT /F2 8.5 Tf 0.60 0.88 0.84 rg 1 0 0 1 493.28 819.89 Tm (Page 7 of 7) Tj ET
+0.84 0.88 0.92 rg 48.00 34.00 499.28 0.60 re f
+BT /F1 8 Tf 0.40 0.46 0.54 rg 1 0 0 1 48.00 20.00 Tm (https://primestockug.com   |   support@primestockug.com   |   Developed by Novic Technologies LTD \(Uganda\)) Tj ET
+0.93 0.96 0.99 rg 0.84 0.89 0.94 RG 0.8 w 48.00 767.89 499.28 24.00 re B
+0.06 0.46 0.43 rg 48.00 767.89 4.00 24.00 re f
+BT /F2 11.5 Tf 0.04 0.12 0.23 rg 1 0 0 1 60.00 775.89 Tm (08  Hardware Setup, 5-Step Quick Start & Support) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 745.89 Tm (Compatible Devices & POS Hardware) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 730.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 730.89 Tm (Terminals & Browsers: Windows/Mac desktops & laptops, Android tablets & smartphones,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 716.89 Tm (iPhones/iPads, and all-in-one touchscreen POS machines.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 699.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 699.89 Tm (Barcode Scanners & Cameras: Plug-and-play USB 1D/2D barcode scanners, Bluetooth) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 685.89 Tm (scanners, or native device camera scanning directly inside POS & Inventory.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 668.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 668.89 Tm (Receipt Printers: Standard 58mm and 80mm thermal receipt printers plus regular A4) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 654.89 Tm (laser/inkjet invoice printing.) Tj ET
+BT /F2 10.5 Tf 0.06 0.46 0.43 rg 1 0 0 1 48.00 637.89 Tm (5-Step Launch Checklist for New Businesses) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 622.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 622.89 Tm (Step 1 - Create Account: Visit https://primestockug.com/login and start your 14-day free) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 608.89 Tm (trial using Google or Email & Password.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 591.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 591.89 Tm (Step 2 - Configure Identity & Tax: Open Settings to set your business logo, address,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 577.89 Tm (phone number, URA TIN, and 18% VAT preferences.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 560.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 560.89 Tm (Step 3 - Import Products: Add items individually or upload your existing Excel, CSV, or) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 546.89 Tm (PDF supplier catalog via Smart Bulk Import.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 529.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 529.89 Tm (Step 4 - Invite Your Team: Add Managers, Cashiers, Storekeepers, and Accountants in Team) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 515.89 Tm (& Branches with tailored permissions and POS PINs.) Tj ET
+BT /F2 10 Tf 0.06 0.46 0.43 rg 1 0 0 1 52.00 498.89 Tm (*) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 498.89 Tm (Step 5 - Open Shift & Sell: Cashiers enter their opening float in POS, scan products,) Tj ET
+BT /F1 9.6 Tf 0.18 0.24 0.32 rg 1 0 0 1 64.00 484.89 Tm (print or share receipts, and monitor live profits on the Dashboard.) Tj ET
+0.04 0.12 0.23 rg 48.00 349.89 499.28 112.00 re f
+0.06 0.46 0.43 rg 48.00 349.89 6.00 112.00 re f
+BT /F2 9.5 Tf 0.37 0.92 0.83 rg 1 0 0 1 66.00 435.89 Tm (MAKER & OFFICIAL SUPPORT INFORMATION) Tj ET
+BT /F2 15 Tf 1 1 1 rg 1 0 0 1 66.00 413.89 Tm (Novic Technologies LTD) Tj ET
+BT /F1 10 Tf 0.84 0.89 0.95 rg 1 0 0 1 66.00 395.89 Tm (Creator & Engineering Maintainer of PRIMESTOCK BMS UG) Tj ET
+BT /F2 9.5 Tf 0.95 0.98 1 rg 1 0 0 1 66.00 375.89 Tm (Official Portal: https://primestockug.com    |    Support Email: support@primestockug.com) Tj ET
+BT /F1 8.5 Tf 0.70 0.78 0.88 rg 1 0 0 1 66.00 359.89 Tm (Republic of Uganda   |   Built for African Retail, Wholesale & Multi-Branch Enterprises) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 3 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 16 0 R >>
+endobj
+18 0 obj
 << /Type /Catalog /Pages 3 0 R >>
 endobj
+19 0 obj
+<< /Title (PRIMESTOCK BMS UG - Complete System Guide) /Author (Novic Technologies LTD) /Subject (Offline-First POS, Multi-Branch Inventory, PAYE/NSSF Payroll & URA EFRIS Software Guide) /Creator (Novic Technologies LTD) >>
+endobj
 xref
-0 9
+0 20
 0000000000 65535 f 
 0000000009 00000 n 
-0000000079 00000 n 
-0000000154 00000 n 
-0000000217 00000 n 
-0000002130 00000 n 
-0000002266 00000 n 
-0000003826 00000 n 
-0000003962 00000 n 
+0000000106 00000 n 
+0000000208 00000 n 
+0000000305 00000 n 
+0000004463 00000 n 
+0000004605 00000 n 
+0000009328 00000 n 
+0000009470 00000 n 
+0000014394 00000 n 
+0000014536 00000 n 
+0000018805 00000 n 
+0000018949 00000 n 
+0000023692 00000 n 
+0000023836 00000 n 
+0000028325 00000 n 
+0000028469 00000 n 
+0000032845 00000 n 
+0000032989 00000 n 
+0000033039 00000 n 
 trailer
-<< /Size 9 /Root 8 0 R >>
+<< /Size 20 /Root 18 0 R /Info 19 0 R >>
 startxref
-4011
+33278
 %%EOF
